@@ -29,6 +29,7 @@ import { ghnRouter } from './modules/shipping/ghn.router';
 import reviewRouter from "./modules/reviews/review.router";
 import adminReviewRouter from "./modules/reviews/admin-review.router";
 
+import couponRouter from "./modules/coupons/coupon.router";
 import adminCouponRouter from "./modules/coupons/admin-coupon.router";
 
 // MODULE 17: Admin Dashboard.
@@ -102,6 +103,7 @@ app.use("/api/reviews", reviewRouter);
 app.use("/api/admin/reviews", adminReviewRouter);
 
 // Coupons.
+app.use("/api/coupons", couponRouter);
 app.use("/api/admin/coupons", adminCouponRouter);
 
 // MODULE 17: Dashboard.

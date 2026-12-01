@@ -885,6 +885,12 @@ footer {
   animation: spin 1s linear infinite;
 }
 
+@media (prefers-reduced-motion:reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -3004,9 +3010,7 @@ td code {
 }
 
 @media (prefers-reduced-motion:reduce) {
-  *,*:before,*:after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+  html {
     scroll-behavior: auto !important;
   }
 }

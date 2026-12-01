@@ -4,8 +4,10 @@
 .category-menu summary { display:flex;align-items:center;gap:9px;min-height:48px;cursor:pointer;list-style:none;font-weight:500;font-size:14px; }
 .category-menu summary::-webkit-details-marker { display:none; }
 .category-menu summary:focus-visible { outline:2px solid var(--focus);outline-offset:2px; }
+.category-menu summary svg:last-child { transition:transform .2s ease; }
 .category-menu[open] summary { color:var(--primary); }
-.category-menu-panel { position:absolute;top:calc(100% + 1px);left:0;width:300px;max-width:calc(100vw - 36px);padding:12px;border:1px solid var(--border);border-radius:0 0 12px 12px;background:var(--surface);box-shadow:var(--shadow-md);z-index:50;max-height:60vh;overflow:auto; }
+.category-menu[open] summary svg:last-child { transform:rotate(180deg); }
+.category-menu-panel { position:absolute;top:100%;left:0;width:300px;max-width:calc(100vw - 36px);padding:12px;border:1px solid var(--border);border-radius:0 0 12px 12px;background:var(--surface);box-shadow:var(--shadow-md);z-index:50;max-height:60vh;overflow:auto; }
 .category-menu-panel a { display:flex;align-items:center;gap:12px;min-height:44px;padding:9px 12px;border-radius:6px;font-size:14px;overflow-wrap:anywhere; }
 .category-menu-panel a:hover { background:var(--primary-soft);color:var(--primary); }
 .category-menu-panel a:first-child { border-bottom:1px solid var(--border);border-radius:0;font-weight:600;margin-bottom:6px; }

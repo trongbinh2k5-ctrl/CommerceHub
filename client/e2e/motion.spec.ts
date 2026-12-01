@@ -27,4 +27,40 @@ test('motion leaves text sharp at rest and stops when reduced motion is enabled'
   await page.getByRole('link', { name: 'Xem thương hiệu', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tìm thiết bị theo thương hiệu.' })).toBeVisible();
   await expect(page.locator('.page-content')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.header-scroll-progress')).toBeHidden();
+});
+
+test('sticky desktop header elevates on scroll and menu drawer opens cleanly', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(page.locator('.header-scroll-progress')).toBeAttached();
+  await expect(page.locator('.site-header')).not.toHaveClass(/is-scrolled/);
+  await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
+  await expect(page.locator('.site-header')).toHaveClass(/is-scrolled/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
+  await page.getByRole('button', { name: 'Mở menu', exact: true }).click();
+  await expect(page.locator('dialog.customer-menu-drawer')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.customer-menu-drawer')).toHaveCount(0);
+});
+
+test('chat prompt pill is compact, periodically shows and hides, and stays off by default on load', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.goto('/');
+  await expect(page.locator('.chat-launcher')).toBeVisible();
+  await expect(page.locator('.chat-prompt-pill')).toHaveCount(0);
+
+  await page.clock.fastForward(3000);
+  await expect(page.locator('.chat-prompt-pill')).toBeVisible();
+  const box = await page.locator('.chat-prompt-pill').boundingBox();
+  const launcherBox = await page.locator('.chat-launcher').boundingBox();
+  expect(box!.width).toBeLessThanOrEqual(230);
+  expect(box!.y + box!.height).toBeLessThan(launcherBox!.y + 2);
+  await page.screenshot({ path: 'qa/chat-prompt-motion-check.png' });
+
+  await page.clock.fastForward(6500);
+  await expect(page.locator('.chat-prompt-pill')).toHaveCount(0);
 });

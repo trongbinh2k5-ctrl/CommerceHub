@@ -187,6 +187,7 @@ test('customer cart, checkout and address dialog fit narrow screens', async ({ p
   await assertFits(page);
   await page.screenshot({ path: 'qa/visual/order-320.png', fullPage: true });
   await page.locator('.account-link').click();
+  await page.getByRole('button', { name: 'Đơn hàng của tôi', exact: true }).click();
   await page.getByRole('button', { name: 'Sổ địa chỉ', exact: true }).click();
   await expect(page.locator('.address-card')).toHaveCount(1);
   await assertFits(page);

@@ -6,6 +6,7 @@ import { createApp } from '../app';
 import { User } from '../modules/auth/user.model';
 import { Category } from '../modules/categories/category.model';
 import { Product } from '../modules/products/product.model';
+import { Coupon } from '../modules/coupons/coupon.model';
 
 async function main() {
   if (process.env.NODE_ENV === 'production') throw new Error('The demo server is local development only');
@@ -39,8 +40,23 @@ async function main() {
   ];
   // Deterministic timestamps make catalog order stable in UI verification.
   // Fictional brands belong only to this disposable demo database.
+  const demoSpecs: { label: string; value: string }[][] = [
+    [{ label: 'Kết nối', value: 'Bluetooth 5.3 / Jack 3.5mm' }, { label: 'Chống ồn', value: 'ANC chủ động' }, { label: 'Pin', value: 'Lên đến 30 giờ' }, { label: 'Trọng lượng', value: '250g' }],
+    [{ label: 'Layout', value: '75% (84 phím)' }, { label: 'Switch', value: 'Linear Silent Hotswap' }, { label: 'Kết nối', value: 'USB-C / 2.4GHz / BT' }, { label: 'Pin', value: '4000mAh' }],
+    [{ label: 'Màn hình', value: '27 inch QHD (2560x1440)' }, { label: 'Tấm nền', value: 'IPS · 99% sRGB' }, { label: 'Tần số quét', value: '144Hz · 1ms' }, { label: 'Cổng kết nối', value: '2x HDMI · DisplayPort · USB-C' }],
+    [{ label: 'Cảm biến', value: 'Quang học 8000 DPI' }, { label: 'Kết nối', value: 'Bluetooth / Logi USB' }, { label: 'Pin', value: 'Sạc Type-C 70 ngày' }, { label: 'Trọng lượng', value: '95g' }],
+    [{ label: 'Kết nối', value: 'Bluetooth 5.3 Multipoint' }, { label: 'Driver', value: '40mm Dynamic Hi-Res' }, { label: 'Pin', value: '38 giờ nghe liên tục' }, { label: 'Sạc nhanh', value: '10 phút dùng 5 giờ' }],
+    [{ label: 'Layout', value: '65% siêu gọn nhẹ' }, { label: 'Kết nối', value: 'Bluetooth / USB-C' }, { label: 'Tương thích', value: 'Windows / macOS' }, { label: 'Đèn nền', value: 'LED trắng tự động' }],
+    [{ label: 'Màn hình', value: '23.8 inch FHD IPS' }, { label: 'Tần số quét', value: '100Hz Adaptive Sync' }, { label: 'Độ sáng', value: '250 nit · Chống chói' }, { label: 'Cổng kết nối', value: 'HDMI · VGA · Audio Out' }],
+    [{ label: 'Cảm biến', value: 'HERO 25K DPI' }, { label: 'Kết nối', value: 'USB Có dây / Không dây' }, { label: 'Nút bấm', value: '11 nút lập trình' }, { label: 'Trọng lượng', value: '112g' }],
+  ];
   const demoBrands = ['Studio Demo', 'Mechanical Demo', 'Workspace Demo', 'Everyday Demo'];
-  for (const [i, row] of rows.entries()) { const [name,sku,price,stock,category,imageUrl,description] = row; await Product.create({name,sku,price,stock,categoryId:categories[category as number]!._id,imageUrl,description,brand:demoBrands[category],createdAt:new Date(Date.now()-i*1000)}); }
+  for (const [i, row] of rows.entries()) { const [name,sku,price,stock,category,imageUrl,description] = row; await Product.create({name,sku,price,stock,categoryId:categories[category as number]!._id,imageUrl,description,brand:demoBrands[category],warrantyText:'12 tháng chính hãng',specifications:demoSpecs[i] || [],createdAt:new Date(Date.now()-i*1000)}); }
+  const now = Date.now();
+  await Coupon.create([
+    { code: 'BERYL10', type: 'PERCENT', value: 10, minSubtotal: 1000000, maxUses: 100, startsAt: new Date(now - 86400000), expiresAt: new Date(now + 30 * 86400000), isActive: true },
+    { code: 'CHAO200K', type: 'FIXED', value: 200000, minSubtotal: 2000000, maxUses: 50, startsAt: new Date(now - 86400000), expiresAt: new Date(now + 30 * 86400000), isActive: true },
+  ]);
   const port = Number(process.env.DEMO_PORT || 5001);
   const server = app.listen(port, '127.0.0.1', () => console.log(`Isolated demo API ready at http://127.0.0.1:${port}. Demo accounts: customer@demo.local, staff@demo.local, admin@demo.local / DemoCommerce!2026`));
   const stop = async () => { server.close(); await mongoose.disconnect(); await mongo.stop(); process.exit(0); };

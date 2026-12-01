@@ -10,4 +10,5 @@ export interface ReviewPage { items: Review[]; pagination: { page: number; total
 export interface Shipment { _id: string; orderId: string; status: string; carrier: string; trackingCode: string; events?: { toStatus: string; note?: string; createdAt: string }[] }
 export interface Payment { _id: string; orderId: string; amount: number; status: string; refundStatus?:'REQUESTED'|'PROCESSING'|'COMPLETED'|null;refundAmount?:number;refundRequestedAt?:string|null;refundProcessingAt?:string|null;refundRecipientSubmittedAt?:string|null;refundedAt?:string|null;refundReference?:string }
 export interface Coupon { _id: string; code: string; type: string; value: number; usedCount: number; maxUses: number; isActive: boolean; startsAt: string; expiresAt: string }
+export interface PublicCoupon { _id: string; code: string; type: 'FIXED' | 'PERCENT'; value: number; minSubtotal: number; startsAt: string; expiresAt: string; remainingUses: number }
 export interface Envelope<T> { data: T; message?: string; pagination?: { page: number; total: number; totalPages: number } }

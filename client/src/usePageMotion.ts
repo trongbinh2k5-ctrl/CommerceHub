@@ -32,13 +32,13 @@ export function usePageMotion(root: RefObject<HTMLElement | null>) {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           observer?.unobserve(entry.target);
-          animate(entry.target, [{ opacity: .4, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], {
-            duration: 380, delay: (index++ % 4) * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards',
+          animate(entry.target, [{ opacity: .25, transform: 'translateY(20px) scale(0.985)' }, { opacity: 1, transform: 'none' }], {
+            duration: 460, delay: (index++ % 4) * 55, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards',
           });
         }
       }, { threshold: .08, rootMargin: '0px 0px -12px 0px' });
       const scan = () => {
-        surface.querySelectorAll('.discovery-card, .product-card, .brand-directory>a, .discovery-callout').forEach(element => {
+        surface.querySelectorAll('.discovery-card, .product-card, .brand-directory>a, .discovery-callout, .highlight-pill, .home-brand-card, .promo-ticket, .review, .section-heading, .detail-copy').forEach(element => {
           if (seen.has(element)) return;
           seen.add(element); observer?.observe(element);
         });

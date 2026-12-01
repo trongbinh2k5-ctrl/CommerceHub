@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
 import { Dialog, ProductImage, ProductCard, State } from './components';
+import { withViewTransition } from './viewTransition';
 import type { Product } from './types';
 
 export function ProductGallery({ product }: { product: Product }) {
   const photos = [...new Set([product.imageUrl, ...(product.gallery || [])].filter(Boolean))] as string[];
   const [selected, setSelected] = useState(''); const [zoom, setZoom] = useState(false);
   const current = photos.includes(selected) ? selected : photos[0];
-  return <div className="product-gallery"><button type="button" className="gallery-main" onClick={() => setZoom(true)} aria-label={`Phóng to ảnh ${product.name}`}><ProductImage product={{...product,imageUrl:current}} priority/></button><p className="muted">Nhấn ảnh để phóng to · {photos.length || 0} ảnh sản phẩm</p>{photos.length > 1 && <div className="gallery-thumbnails">{photos.map((src,i) => <button type="button" key={src} aria-label={`Ảnh ${i+1} của ${product.name}`} aria-pressed={src===current} onClick={()=>setSelected(src)}><img src={src} alt=""/></button>)}</div>}{zoom&&<Dialog title={product.name} close={()=>setZoom(false)}><div className="zoomed-product"><ProductImage product={{...product,imageUrl:current}}/></div></Dialog>}</div>;
+  return <div className="product-gallery"><button type="button" className="gallery-main" onClick={() => setZoom(true)} aria-label={`Phóng to ảnh ${product.name}`}><ProductImage product={{...product,imageUrl:current}} priority/></button><p className="muted">Nhấn ảnh để phóng to · {photos.length || 0} ảnh sản phẩm</p>{photos.length > 1 && <div className="gallery-thumbnails">{photos.map((src,i) => <button type="button" key={src} aria-label={`Ảnh ${i+1} của ${product.name}`} aria-pressed={src===current} onClick={() => withViewTransition(() => setSelected(src))}><img src={src} alt=""/></button>)}</div>}{zoom&&<Dialog title={product.name} close={()=>setZoom(false)}><div className="zoomed-product"><ProductImage product={{...product,imageUrl:current}}/></div></Dialog>}</div>;
 }
 export function ProductInformation({ product: p }: { product: Product }) {
   const related=useQuery({queryKey:['related',p._id],queryFn:()=>api<Product[]>('/products/'+p._id+'/related')});

@@ -71,3 +71,23 @@ export const money = (value: number) => new Intl.NumberFormat('vi-VN', { style: 
 export const date = (value: string) => new Date(value).toLocaleDateString('vi-VN');
 export const statusText: Record<string, string> = { PENDING: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', SHIPPING: 'Đang vận chuyển', DELIVERED: 'Đã giao', CANCELLED: 'Đã hủy', RETURNED: 'Đã hoàn hàng', PAID: 'Đã thanh toán', VOID: 'Đã vô hiệu', READY: 'Chờ lấy hàng', PICKED_UP: 'Đã lấy hàng', IN_TRANSIT: 'Đang trung chuyển', OUT_FOR_DELIVERY: 'Đang giao', DELIVERY_FAILED: 'Giao chưa thành công', RETURNING: 'Đang hoàn', VISIBLE: 'Hiển thị', HIDDEN: 'Đã ẩn', DELETED: 'Đã xóa' };
 export const listItems = <T,>(data: T[] | { items: T[] } | undefined): T[] => Array.isArray(data) ? data : data?.items || [];
+
+export interface BuyNowIntent { productId: string; quantity: number; name?: string; }
+const BUY_NOW_KEY = 'bc_pending_buy_now';
+export function saveBuyNowIntent(intent: BuyNowIntent) {
+  try { window.sessionStorage.setItem(BUY_NOW_KEY, JSON.stringify(intent)); } catch { /* ignore storage errors */ }
+}
+export function peekBuyNowIntent(): BuyNowIntent | null {
+  try {
+    const raw = window.sessionStorage.getItem(BUY_NOW_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<BuyNowIntent>;
+    if (!parsed?.productId || !Number.isInteger(parsed.quantity) || (parsed.quantity as number) < 1) return null;
+    return { productId: parsed.productId, quantity: parsed.quantity as number, name: parsed.name };
+  } catch { return null; }
+}
+export function popBuyNowIntent(): BuyNowIntent | null {
+  const intent = peekBuyNowIntent();
+  try { window.sessionStorage.removeItem(BUY_NOW_KEY); } catch { /* ignore */ }
+  return intent;
+}

@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Minus, Plus, SlidersHorizontal, Star } from 'lucide-react';
-import { api, money } from './api';
+import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Minus, Plus, SlidersHorizontal, Star, Zap } from 'lucide-react';
+import { api, money, saveBuyNowIntent } from './api';
 import { useSession } from './context';
 import { FormError, PageHeading, Pagination, ProductCard, ProductImage, State } from './components';
 import type { Category, Product, ReviewPage } from './types';
+import { BrandLogoMark } from './BrandLogos';
 import { ProductGallery, ProductInformation } from './ProductDetails';
 export { Home } from './Home';
 export function Catalog({ collection, brand }: { collection?: Category; brand?: string } = {}) {
   const [params, setParams] = useSearchParams(); const [search, setSearch] = useState(params.get('search') || '');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [showAllBrands, setShowAllBrands] = useState(false);
   const activeFilters = ['search', 'categoryId', 'maxPrice', 'brand', 'inStock'].filter(key => !!params.get(key)).length;
   const searchParam = params.get('search') || '';
   useEffect(() => { setSearch(searchParam); }, [searchParam]);
@@ -53,7 +55,30 @@ export function Catalog({ collection, brand }: { collection?: Category; brand?: 
           <option value="20000000">Đến 20.000.000 ₫</option>
           <option value="40000000">Đến 40.000.000 ₫</option>
         </select></label>
-        {brand ? <p>Thương hiệu: <strong>{brand}</strong> · <Link to="/brands">Đổi thương hiệu</Link></p> : <label>Thương hiệu<select value={params.get('brand') || ''} onChange={e => update('brand', e.target.value)}><option value="">Tất cả thương hiệu</option>{facets.data?.data.brands.map(brand=><option key={brand} value={brand}>{brand}</option>)}</select></label>}
+        <div className="filter-quick-pills" aria-label="Chọn nhanh mức giá">
+          {[['2000000', '≤ 2tr'], ['5000000', '≤ 5tr'], ['10000000', '≤ 10tr'], ['20000000', '≤ 20tr']].map(([val, lbl]) => (
+            <button key={lbl} type="button" className={params.get('maxPrice') === val ? 'active' : ''} onClick={() => update('maxPrice', params.get('maxPrice') === val ? '' : val)}>{lbl}</button>
+          ))}
+        </div>
+        {brand ? <p>Thương hiệu: <strong>{brand}</strong> · <Link to="/brands">Đổi thương hiệu</Link></p> : <>
+          <label>Thương hiệu<select value={params.get('brand') || ''} onChange={e => update('brand', e.target.value)}><option value="">Tất cả thương hiệu</option>{facets.data?.data.brands.map(brand=><option key={brand} value={brand}>{brand}</option>)}</select></label>
+          {!!facets.data?.data.brands.length && (
+            <>
+              <div className="filter-brand-grid" aria-label="Chọn nhanh hãng sản xuất">
+                {(showAllBrands ? facets.data.data.brands : facets.data.data.brands.slice(0, 6)).map(b => (
+                  <button key={b} type="button" title={b} aria-label={b} aria-pressed={params.get('brand') === b} className={params.get('brand') === b ? 'active' : ''} onClick={() => update('brand', params.get('brand') === b ? '' : b)}>
+                    <BrandLogoMark brand={b} compact/>
+                  </button>
+                ))}
+              </div>
+              {facets.data.data.brands.length > 6 && (
+                <button type="button" className="text-link filter-brand-more" onClick={() => setShowAllBrands(v => !v)}>
+                  {showAllBrands ? 'Thu gọn hãng' : `Xem thêm (${facets.data.data.brands.length - 6})`}
+                </button>
+              )}
+            </>
+          )}
+        </>}
         <label>Tình trạng hàng<select value={params.get('inStock') || ''} onChange={e => update('inStock', e.target.value)}><option value="">Tất cả</option><option value="true">Còn hàng</option><option value="false">Hết hàng</option></select></label>
         <button className="text-link" onClick={clearFilters}>Xóa bộ lọc ×</button>
       </aside>
@@ -62,6 +87,15 @@ export function Catalog({ collection, brand }: { collection?: Category; brand?: 
           <span>{products.data?.pagination?.total ?? '—'} thiết bị{params.get('search') && ` cho “${params.get('search')}”`}</span>
           <label className="sort-label">Sắp xếp<select aria-label="Sắp xếp sản phẩm" value={params.get('sort') || ''} onChange={e => update('sort', e.target.value)}><option value="">Mới nhất</option><option value="price_asc">Giá tăng dần</option><option value="price_desc">Giá giảm dần</option></select></label>
         </div>
+        {activeFilters > 0 && (
+          <div className="active-filter-chips" aria-label="Bộ lọc đang áp dụng">
+            {params.get('search') && <button type="button" className="filter-chip" onClick={() => { setSearch(''); update('search', ''); }}>Từ khóa: {params.get('search')} ×</button>}
+            {params.get('categoryId') && !collection && <button type="button" className="filter-chip" onClick={() => update('categoryId', '')}>Danh mục: {categories.data?.data.find(c => c._id === params.get('categoryId'))?.name || 'Đã chọn'} ×</button>}
+            {params.get('maxPrice') && <button type="button" className="filter-chip" onClick={() => update('maxPrice', '')}>Giá đến {money(Number(params.get('maxPrice')))} ×</button>}
+            {params.get('brand') && !brand && <button type="button" className="filter-chip" onClick={() => update('brand', '')}>Hãng: {params.get('brand')} ×</button>}
+            {params.get('inStock') && <button type="button" className="filter-chip" onClick={() => update('inStock', '')}>{params.get('inStock') === 'true' ? 'Chỉ còn hàng' : 'Hết hàng'} ×</button>}
+          </div>
+        )}
         <State loading={products.isLoading} error={products.error} retry={() => products.refetch()} empty={!products.data?.data.length}>
           <div className="product-grid catalog-grid">{products.data?.data.map((p, i) => <ProductCard key={p._id} product={p} index={(page - 1) * 12 + i}/>)}</div>
         </State>
@@ -81,7 +115,31 @@ export function ProductDetail() {
   useEffect(() => { if (reviewPages !== undefined && reviewPage > Math.max(1, reviewPages)) setReviewPage(Math.max(1, reviewPages)); }, [reviewPages, reviewPage]);
   const summary = useQuery({ queryKey: ['review-summary', id], queryFn: () => api<{ totalReviews: number; averageRating: number }>(`/reviews/products/${id}/summary`) });
   const p = product.data?.data;
-  const add = async () => { if (!user) { navigate('/login', { state: { from: `/products/${id}` } }); return; } setBusy(true); setError(''); try { await api('/cart/items', 'POST', { productId: id, quantity }); await client.invalidateQueries({ queryKey: ['cart'] }); notify('Đã thêm thiết bị vào giỏ hàng.'); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } };
-  return <div className="shell detail-page"><Link to="/products" className="text-link"><ChevronLeft size={16}/>Bộ sưu tập</Link><State loading={product.isLoading} error={product.error} retry={() => product.refetch()}>{p && <><div className="detail-grid"><ProductGallery product={p}/><div className="detail-copy"><span className="eyebrow">{p.sku} / {typeof p.categoryId === 'object' ? p.categoryId?.name || 'THIẾT BỊ' : 'THIẾT BỊ'}</span><h1>{p.name}</h1><div className="rating"><Star size={16}/>{summary.data?.data.averageRating || '—'}<span>({summary.data?.data.totalReviews || 0} đánh giá)</span></div><p className="detail-price">{p.price > 0 ? money(p.price) : 'Liên hệ báo giá'}</p><p className="description">{p.description || 'Thông tin chi tiết đang được cập nhật.'}</p>{p.price === 0 && <p className="catalog-price-note">Giá bán và hàng thực tế đang được xác nhận. <Link to="/contact">Liên hệ cửa hàng</Link></p>}<div className={`stock stock-badge ${p.stock > 0 ? (p.stock <= 5 ? 'low-stock' : 'in-stock') : 'out-stock'}`}><span className="live-dot"/><strong>{p.stock > 0 ? (p.stock <= 5 ? `Chỉ còn ${p.stock} sản phẩm (Sắp hết)` : `Còn ${p.stock} sản phẩm sẵn sàng giao`) : 'Tạm hết hàng'}</strong></div>{p.stock > 0 && p.price > 0 && <div className="buy-row"><div className="quantity-controls"><div className="quantity-stepper"><button type="button" className="qty-btn" aria-label="Giảm số lượng" disabled={busy || p.stock < 1 || quantity <= 1} onClick={() => setQuantity(q => Math.max(1, q - 1))}><Minus size={14}/></button><input aria-label="Số lượng" type="number" min="1" max={Math.max(1, Math.min(99, p.stock))} disabled={p.stock < 1} value={quantity} onChange={e => setQuantity(Number(e.target.value))}/><button type="button" className="qty-btn" aria-label="Tăng số lượng" disabled={busy || p.stock < 1 || quantity >= Math.min(99, p.stock)} onClick={() => setQuantity(q => Math.min(Math.min(99, p.stock), q + 1))}><Plus size={14}/></button></div></div><button className="button" disabled={busy || p.stock < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > Math.min(99, p.stock) || (!!user && user.role !== 'CUSTOMER')} onClick={add}>{busy ? 'Đang thêm…' : 'Thêm vào giỏ'}<ArrowUpRight size={20}/></button></div>}<button className={p.stock < 1 || p.price <= 0 ? "button product-inquiry" : "button outline small product-inquiry"} onClick={() => window.dispatchEvent(new CustomEvent('chat-product', {detail:{productId:p._id}}))}>Hỏi về sản phẩm</button><FormError error={error}/><div className="detail-notes"><span><Check size={16}/>Thanh toán khi nhận hàng (COD)</span><span><Check size={16}/>Theo dõi trạng thái trong tài khoản</span></div></div></div><ProductInformation product={p}/><section className="reviews-section"><div className="section-heading"><div><span className="eyebrow">TỪ NGƯỜI ĐÃ TRẢI NGHIỆM</span><h2>Đánh giá sản phẩm.</h2></div><span>{summary.data?.data.totalReviews || 0} đánh giá</span></div><State loading={reviews.isLoading} error={reviews.error} retry={() => reviews.refetch()} empty={!reviews.data?.data.items.length}><div className="review-grid">{reviews.data?.data.items.map(r => <article key={r._id} className="review"><span>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span><h3>{r.title}</h3><p>{r.comment}</p><small>Đã mua hàng</small></article>)}</div></State><Pagination page={reviewPage} totalPages={reviews.data?.data.pagination?.totalPages} onPage={setReviewPage}/><p className="muted">Bạn có thể viết đánh giá từ đơn hàng sau khi nhận sản phẩm.</p></section></>}</State></div>;
+  const add = async (goCheckout = false) => {
+    if (!user) {
+      if (goCheckout && id) {
+        saveBuyNowIntent({ productId: id, quantity, name: p?.name });
+        notify('Đăng nhập để tiếp tục mua ngay.');
+        navigate('/login', { state: { from: '/checkout', buyNowName: p?.name } });
+      } else {
+        navigate('/login', { state: { from: `/products/${id}` } });
+      }
+      return;
+    }
+    if (user.role !== 'CUSTOMER') {
+      const msg = 'Chức năng mua hàng dành cho tài khoản khách hàng. Vui lòng dùng tài khoản khách hàng để đặt mua.';
+      setError(msg);
+      notify(msg);
+      return;
+    }
+    setBusy(true); setError('');
+    try {
+      await api('/cart/items', 'POST', { productId: id, quantity });
+      await client.invalidateQueries({ queryKey: ['cart'] });
+      if (goCheckout) { navigate('/checkout'); } else { notify('Đã thêm thiết bị vào giỏ hàng.'); }
+    } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  };
+  const invalidQty = !Number.isInteger(quantity) || quantity < 1 || !p || quantity > Math.min(99, p.stock);
+  return <div className="shell detail-page"><Link to="/products" className="text-link"><ChevronLeft size={16}/>Bộ sưu tập</Link><State loading={product.isLoading} error={product.error} retry={() => product.refetch()}>{p && <><div className="detail-grid"><ProductGallery product={p}/><div className="detail-copy"><span className="eyebrow">{p.sku} / {typeof p.categoryId === 'object' ? p.categoryId?.name || 'THIẾT BỊ' : 'THIẾT BỊ'}</span><h1>{p.name}</h1><div className="rating"><Star size={16}/>{summary.data?.data.averageRating || '—'}<span>({summary.data?.data.totalReviews || 0} đánh giá)</span></div><p className="detail-price">{p.price > 0 ? money(p.price) : 'Liên hệ báo giá'}</p><p className="description">{p.description || 'Thông tin chi tiết đang được cập nhật.'}</p>{p.price === 0 && <p className="catalog-price-note">Giá bán và hàng thực tế đang được xác nhận. <Link to="/contact">Liên hệ cửa hàng</Link></p>}<div className={`stock stock-badge ${p.stock > 0 ? (p.stock <= 5 ? 'low-stock' : 'in-stock') : 'out-stock'}`}><span className="live-dot"/><strong>{p.stock > 0 ? (p.stock <= 5 ? `Chỉ còn ${p.stock} sản phẩm (Sắp hết)` : `Còn ${p.stock} sản phẩm sẵn sàng giao`) : 'Tạm hết hàng'}</strong></div>{p.stock > 0 && p.price > 0 && <div className="buy-row"><div className="quantity-controls"><div className="quantity-stepper"><button type="button" className="qty-btn" aria-label="Giảm số lượng" disabled={busy || p.stock < 1 || quantity <= 1} onClick={() => setQuantity(q => Math.max(1, q - 1))}><Minus size={14}/></button><input aria-label="Số lượng" type="number" min="1" max={Math.max(1, Math.min(99, p.stock))} disabled={p.stock < 1} value={quantity} onChange={e => setQuantity(Number(e.target.value))}/><button type="button" className="qty-btn" aria-label="Tăng số lượng" disabled={busy || p.stock < 1 || quantity >= Math.min(99, p.stock)} onClick={() => setQuantity(q => Math.min(Math.min(99, p.stock), q + 1))}><Plus size={14}/></button></div></div><button type="button" className="button outline detail-cart-btn" disabled={busy || invalidQty} onClick={() => void add(false)}>{busy ? 'Đang thêm…' : 'Thêm vào giỏ'}<ArrowUpRight size={19}/></button><button type="button" className="button buy-now-primary" disabled={busy || invalidQty} onClick={() => void add(true)}><Zap size={18}/>{busy ? 'Đang xử lý…' : 'Mua ngay'}</button></div>}{!!user && user.role !== 'CUSTOMER' && p.stock > 0 && p.price > 0 && <p className="role-buy-note">Bạn đang đăng nhập tài khoản nhân viên/quản trị — dùng tài khoản khách hàng để đặt mua.</p>}<button className={p.stock < 1 || p.price <= 0 ? "button product-inquiry" : "button outline small product-inquiry"} onClick={() => window.dispatchEvent(new CustomEvent('chat-product', {detail:{productId:p._id}}))}>Hỏi về sản phẩm</button><FormError error={error}/><div className="detail-notes"><span><Check size={16}/>Thanh toán khi nhận hàng (COD)</span><span><Check size={16}/>Theo dõi trạng thái trong tài khoản</span></div></div></div><ProductInformation product={p}/><section className="reviews-section"><div className="section-heading"><div><span className="eyebrow">TỪ NGƯỜI ĐÃ TRẢI NGHIỆM</span><h2>Đánh giá sản phẩm.</h2></div><span>{summary.data?.data.totalReviews || 0} đánh giá</span></div><State loading={reviews.isLoading} error={reviews.error} retry={() => reviews.refetch()} empty={!reviews.data?.data.items.length}><div className="review-grid">{reviews.data?.data.items.map(r => <article key={r._id} className="review"><span>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span><h3>{r.title}</h3><p>{r.comment}</p><small>Đã mua hàng</small></article>)}</div></State><Pagination page={reviewPage} totalPages={reviews.data?.data.pagination?.totalPages} onPage={setReviewPage}/><p className="muted">Bạn có thể viết đánh giá từ đơn hàng sau khi nhận sản phẩm.</p></section></>}</State></div>;
 }
 export function Story() { return <div className="shell story"><span className="eyebrow">VỀ BERYLCORE / BC</span><h1>Đồ công nghệ.<br/>Câu chuyện <span className="serif-word">con người.</span></h1><div className="story-grid"><span className="story-symbol">✳</span><div><p className="lead">Một thiết bị tốt là thứ bạn muốn sử dụng mỗi ngày.</p><p>BerylCore là nơi bạn tìm thiết bị cho công việc, giải trí và những thói quen riêng. Chúng mình muốn việc lựa chọn trở nên rõ ràng hơn: tên gọi dễ hiểu, giá dễ tìm, trạng thái đơn hàng luôn trong tầm tay.</p><p>Không cần một góc làm việc giống ai. Chỉ cần những món đồ phù hợp với cách bạn làm việc và tận hưởng.</p><Link to="/products" className="button">Khám phá theo cách của bạn <ArrowUpRight size={19}/></Link></div></div></div>; }
