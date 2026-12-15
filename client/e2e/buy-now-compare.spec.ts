@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test('Mua ngay works across guest, customer, and admin without overlay blocking, and Compare works cleanly', async ({ page }) => {
+test('Mua ngay works across guest, customer, and admin without overlay blocking, and Compare works cleanly', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 });
 
   // Compare dock opens cleanly on Catalog without overlap with Chat launcher, and outside specs + brand cards render
@@ -13,7 +15,7 @@ test('Mua ngay works across guest, customer, and admin without overlay blocking,
   await expect(page.locator('.compare-dock')).toBeVisible();
   const compareBtn = page.locator('.compare-dock-actions .button');
   await expect(compareBtn).toBeEnabled();
-  const cmpClickable = await compareBtn.evaluate(btn => {
+  const cmpClickable = await compareBtn.evaluate((btn) => {
     const r = btn.getBoundingClientRect();
     const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return btn === el || btn.contains(el);
@@ -30,7 +32,7 @@ test('Mua ngay works across guest, customer, and admin without overlay blocking,
   await expect(page.locator('.home-brand-card').first()).toBeVisible();
   const firstBuyBtn = page.locator('.product-buy-now-btn').first();
   await firstBuyBtn.scrollIntoViewIfNeeded();
-  const buyClickable = await firstBuyBtn.evaluate(btn => {
+  const buyClickable = await firstBuyBtn.evaluate((btn) => {
     const r = btn.getBoundingClientRect();
     const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return btn === el || btn.contains(el);
@@ -41,7 +43,13 @@ test('Mua ngay works across guest, customer, and admin without overlay blocking,
   await expect(page.locator('.auth-form')).toContainText('Mua ngay');
 
   const email = `qa-buynow-${Date.now()}@test.local`;
-  expect((await page.request.post('/api/auth/register', { data: { fullName: 'QA BuyNow', email, password: 'DemoCommerce!2026' } })).status()).toBe(201);
+  expect(
+    (
+      await page.request.post('/api/auth/register', {
+        data: { fullName: 'QA BuyNow', email, password: 'DemoCommerce!2026' },
+      })
+    ).status(),
+  ).toBe(201);
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill('DemoCommerce!2026');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
@@ -76,9 +84,13 @@ test('Mua ngay works across guest, customer, and admin without overlay blocking,
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     await expect(page.locator('.product-card').first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
     await page.goto('/products');
     await expect(page.locator('.product-card').first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
   }
 });

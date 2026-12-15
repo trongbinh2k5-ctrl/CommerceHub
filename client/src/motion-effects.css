@@ -24,7 +24,10 @@
     position: sticky;
     top: 0;
     z-index: 60;
-    transition: box-shadow 220ms var(--ease-smooth), background-color 220ms var(--ease-smooth), border-color 220ms var(--ease-smooth);
+    transition:
+      box-shadow 220ms var(--ease-smooth),
+      background-color 220ms var(--ease-smooth),
+      border-color 220ms var(--ease-smooth);
   }
 
   .site-header.is-scrolled {
@@ -48,8 +51,12 @@
 }
 
 @keyframes headerScrollProgress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -69,7 +76,7 @@
 
 .header-links > a::before,
 .discovery-quick-links a::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
@@ -144,17 +151,17 @@
   }
 
   :where(
-    button,
-    .button,
-    .icon-button,
-    .compare-toggle-btn,
-    .filter-pill-btn,
-    .filter-quick-pills button,
-    .filter-brand-grid button,
-    .orders-workspace-tabs button,
-    .qty-btn,
-    .gallery-thumbnails button
-  ):not(:disabled):active {
+      button,
+      .button,
+      .icon-button,
+      .compare-toggle-btn,
+      .filter-pill-btn,
+      .filter-quick-pills button,
+      .filter-brand-grid button,
+      .orders-workspace-tabs button,
+      .qty-btn,
+      .gallery-thumbnails button
+    ):not(:disabled):active {
     scale: 0.96;
   }
 }
@@ -172,10 +179,15 @@
   .product-buy-now-btn:not(.outline)::after,
   .buy-now-primary::after,
   .showcase-actions .button::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 26%) 50%, transparent 75%);
+    background: linear-gradient(
+      110deg,
+      transparent 25%,
+      rgb(255 255 255 / 26%) 50%,
+      transparent 75%
+    );
     translate: -130% 0;
     pointer-events: none;
     transition: translate 520ms var(--ease-smooth);
@@ -191,16 +203,28 @@
 /* 5. Card internal depth, Brand logo zoom, Hero stagger, Chat launcher & prompt bubble */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes heroLineRise {
-    from { opacity: 0; translate: 0 14px; }
-    to { opacity: 1; translate: 0 0; }
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 
   .showcase-layout .hero-copy > * {
     animation: heroLineRise 480ms var(--ease-smooth) both;
   }
-  .showcase-layout .hero-copy > :nth-child(2) { animation-delay: 60ms; }
-  .showcase-layout .hero-copy > :nth-child(3) { animation-delay: 120ms; }
-  .showcase-layout .hero-copy > :nth-child(4) { animation-delay: 170ms; }
+  .showcase-layout .hero-copy > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .showcase-layout .hero-copy > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .showcase-layout .hero-copy > :nth-child(4) {
+    animation-delay: 170ms;
+  }
 
   .product-card:hover .product-image img,
   .product-card:focus-within .product-image img {
@@ -215,7 +239,10 @@
   .buy-now-primary svg,
   .highlight-pill svg,
   .service-strip svg {
-    transition: translate 200ms var(--ease-smooth), scale 200ms var(--ease-smooth), rotate 200ms var(--ease-smooth);
+    transition:
+      translate 200ms var(--ease-smooth),
+      scale 200ms var(--ease-smooth),
+      rotate 200ms var(--ease-smooth);
   }
 
   .product-buy-now-btn:not(:disabled):hover svg,
@@ -231,7 +258,10 @@
   }
 
   .home-brand-card {
-    transition: border-color 180ms ease, box-shadow 220ms var(--ease-smooth), translate 220ms var(--ease-smooth);
+    transition:
+      border-color 180ms ease,
+      box-shadow 220ms var(--ease-smooth),
+      translate 220ms var(--ease-smooth);
   }
 
   .home-brand-card:hover {
@@ -250,7 +280,10 @@
   }
 
   .discovery-card {
-    transition: border-color 200ms ease, box-shadow 220ms var(--ease-smooth), translate 240ms var(--ease-smooth);
+    transition:
+      border-color 200ms ease,
+      box-shadow 220ms var(--ease-smooth),
+      translate 240ms var(--ease-smooth);
   }
 
   .discovery-card:hover {
@@ -263,7 +296,9 @@
   }
 
   .discovery-card-art img {
-    transition: scale 340ms var(--ease-smooth), rotate 340ms var(--ease-smooth);
+    transition:
+      scale 340ms var(--ease-smooth),
+      rotate 340ms var(--ease-smooth);
   }
 
   .discovery-card h3 svg {
@@ -275,9 +310,18 @@
   }
 
   @keyframes voucherCopiedGlow {
-    0% { box-shadow: 0 0 0 0 rgb(var(--primary-rgb) / 36%); scale: 1; }
-    45% { box-shadow: 0 10px 26px rgb(var(--primary-rgb) / 18%); scale: 1.015; }
-    100% { box-shadow: var(--shadow-sm); scale: 1; }
+    0% {
+      box-shadow: 0 0 0 0 rgb(var(--primary-rgb) / 36%);
+      scale: 1;
+    }
+    45% {
+      box-shadow: 0 10px 26px rgb(var(--primary-rgb) / 18%);
+      scale: 1.015;
+    }
+    100% {
+      box-shadow: var(--shadow-sm);
+      scale: 1;
+    }
   }
 
   .promo-ticket.is-copied {
@@ -286,10 +330,18 @@
   }
 
   @keyframes cartBadgePop {
-    0% { scale: 0.7; }
-    50% { scale: 1.28; }
-    80% { scale: 0.94; }
-    100% { scale: 1; }
+    0% {
+      scale: 0.7;
+    }
+    50% {
+      scale: 1.28;
+    }
+    80% {
+      scale: 0.94;
+    }
+    100% {
+      scale: 1;
+    }
   }
 
   .cart-count.is-popping {
@@ -297,8 +349,14 @@
   }
 
   @keyframes dockSlideIn {
-    from { opacity: 0; translate: 0 18px; }
-    to { opacity: 1; translate: 0 0; }
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 
   .compare-dock {
@@ -306,8 +364,14 @@
   }
 
   @keyframes chipPopIn {
-    from { opacity: 0; scale: 0.9; }
-    to { opacity: 1; scale: 1; }
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
   }
 
   .compare-dock-chip {
@@ -315,8 +379,13 @@
   }
 
   @keyframes stepperHalo {
-    0%, 100% { box-shadow: 0 0 0 4px var(--primary-soft); }
-    50% { box-shadow: 0 0 0 8px rgb(var(--primary-rgb) / 14%); }
+    0%,
+    100% {
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+    50% {
+      box-shadow: 0 0 0 8px rgb(var(--primary-rgb) / 14%);
+    }
   }
 
   .stepper-step.active .stepper-icon-wrap {
@@ -324,8 +393,15 @@
   }
 
   @keyframes liveDotPulse {
-    0%, 100% { opacity: 1; scale: 1; }
-    50% { opacity: 0.55; scale: 1.25; }
+    0%,
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+    50% {
+      opacity: 0.55;
+      scale: 1.25;
+    }
   }
 
   .product-availability.available .stock-indicator-dot {
@@ -333,13 +409,23 @@
   }
 
   @keyframes launcherAura {
-    0%, 72%, 100% { scale: 1; opacity: 0; }
-    82% { opacity: 0.35; }
-    96% { scale: 1.32; opacity: 0; }
+    0%,
+    72%,
+    100% {
+      scale: 1;
+      opacity: 0;
+    }
+    82% {
+      opacity: 0.35;
+    }
+    96% {
+      scale: 1.32;
+      opacity: 0;
+    }
   }
 
   .chat-launcher::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: -3px;
     border-radius: inherit;
@@ -354,14 +440,34 @@
   }
 
   @keyframes promptBubbleIn {
-    0% { opacity: 0; scale: 0.86; translate: 0 10px; }
-    65% { opacity: 1; scale: 1.03; translate: 0 -2px; }
-    100% { opacity: 1; scale: 1; translate: 0 0; }
+    0% {
+      opacity: 0;
+      scale: 0.86;
+      translate: 0 10px;
+    }
+    65% {
+      opacity: 1;
+      scale: 1.03;
+      translate: 0 -2px;
+    }
+    100% {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
   }
 
   @keyframes promptBubbleOut {
-    from { opacity: 1; scale: 1; translate: 0 0; }
-    to { opacity: 0; scale: 0.9; translate: 0 8px; }
+    from {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+    to {
+      opacity: 0;
+      scale: 0.9;
+      translate: 0 8px;
+    }
   }
 
   .chat-prompt-pill {
@@ -381,11 +487,17 @@
   min-height: 44px;
   padding: 10px 16px;
   border-radius: 999px;
-  transition: translate 200ms var(--ease-smooth), box-shadow 200ms var(--ease-smooth), background-color 170ms ease, scale 200ms ease-out;
+  transition:
+    translate 200ms var(--ease-smooth),
+    box-shadow 200ms var(--ease-smooth),
+    background-color 170ms ease,
+    scale 200ms ease-out;
 }
 
 .chat-launcher svg {
-  transition: rotate 220ms var(--ease-smooth), scale 220ms var(--ease-smooth);
+  transition:
+    rotate 220ms var(--ease-smooth),
+    scale 220ms var(--ease-smooth);
 }
 
 .chat-launcher:hover {
@@ -413,7 +525,7 @@
 }
 
 .chat-prompt-pill::after {
-  content: "";
+  content: '';
   position: absolute;
   right: 22px;
   bottom: -5px;
@@ -443,8 +555,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes galleryFade {
-    from { opacity: 0.35; scale: 0.985; }
-    to { opacity: 1; scale: 1; }
+    from {
+      opacity: 0.35;
+      scale: 0.985;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
   }
 
   .gallery-main .product-image img {
@@ -456,13 +574,25 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes eyebrowReveal {
-      from { opacity: 0.65; translate: -8px 0; }
-      to { opacity: 1; translate: 0 0; }
+      from {
+        opacity: 0.65;
+        translate: -8px 0;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
     }
 
     @keyframes storySymbolTurn {
-      from { rotate: -25deg; scale: 0.9; }
-      to { rotate: 15deg; scale: 1; }
+      from {
+        rotate: -25deg;
+        scale: 0.9;
+      }
+      to {
+        rotate: 15deg;
+        scale: 1;
+      }
     }
 
     .section-heading .eyebrow {

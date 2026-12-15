@@ -5,7 +5,8 @@ type ViewTransitionDoc = Document & {
 };
 
 export function withViewTransition(update: () => void, after?: () => void) {
-  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const doc = typeof document !== 'undefined' ? (document as ViewTransitionDoc) : undefined;
   if (reduced || !doc?.startViewTransition) {
     update();

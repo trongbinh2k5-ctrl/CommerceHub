@@ -1,6 +1,6 @@
-import { Request } from "express";
-import { isValidObjectId } from "mongoose";
-type ProductSort = "price_asc" | "price_desc";
+import { Request } from 'express';
+import { isValidObjectId } from 'mongoose';
+type ProductSort = 'price_asc' | 'price_desc';
 
 export type ProductListQuery = {
   search?: string;
@@ -18,12 +18,10 @@ export type AdminProductListQuery = ProductListQuery & {
   isActive?: boolean;
 };
 
-type ParseResult<T> =
-  | { success: true; data: T }
-  | { success: false; message: string };
+type ParseResult<T> = { success: true; data: T } | { success: false; message: string };
 
 export const parseProductQuery = (
-  query: Request["query"],
+  query: Request['query'],
   allowIsActive = false,
 ): ParseResult<ProductListQuery | AdminProductListQuery> => {
   const {
@@ -50,34 +48,31 @@ export const parseProductQuery = (
     ...(allowIsActive ? [rawIsActive] : []),
   ];
 
-  if (
-    values.some((value) => value !== undefined && typeof value !== "string")
-  ) {
+  if (values.some((value) => value !== undefined && typeof value !== 'string')) {
     return {
       success: false,
-      message: "Invalid query parameters",
+      message: 'Invalid query parameters',
     };
   }
 
   if (
     rawCategoryId !== undefined &&
-    (typeof rawCategoryId !== "string" || !isValidObjectId(rawCategoryId))
+    (typeof rawCategoryId !== 'string' || !isValidObjectId(rawCategoryId))
   ) {
     return {
       success: false,
-      message: "Invalid category ID",
+      message: 'Invalid category ID',
     };
   }
 
-  const categoryId =
-    typeof rawCategoryId === "string" ? rawCategoryId.toLowerCase() : undefined;
+  const categoryId = typeof rawCategoryId === 'string' ? rawCategoryId.toLowerCase() : undefined;
 
-  const search = typeof rawSearch === "string" ? rawSearch.trim() : undefined;
+  const search = typeof rawSearch === 'string' ? rawSearch.trim() : undefined;
 
   if (search && search.length > 100) {
     return {
       success: false,
-      message: "Search keyword is too long",
+      message: 'Search keyword is too long',
     };
   }
 
@@ -88,7 +83,7 @@ export const parseProductQuery = (
 
   const maxPrice = rawMaxPrice === undefined ? undefined : Number(rawMaxPrice);
 
-  const sort = typeof rawSort === "string" ? rawSort : undefined;
+  const sort = typeof rawSort === 'string' ? rawSort : undefined;
 
   if (
     !Number.isSafeInteger(page) ||
@@ -97,16 +92,14 @@ export const parseProductQuery = (
     limit < 1 ||
     limit > 100 ||
     !Number.isSafeInteger((page - 1) * limit) ||
-    (minPrice !== undefined &&
-      (!Number.isSafeInteger(minPrice) || minPrice < 0)) ||
-    (maxPrice !== undefined &&
-      (!Number.isSafeInteger(maxPrice) || maxPrice < 0)) ||
+    (minPrice !== undefined && (!Number.isSafeInteger(minPrice) || minPrice < 0)) ||
+    (maxPrice !== undefined && (!Number.isSafeInteger(maxPrice) || maxPrice < 0)) ||
     (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) ||
-    (sort !== undefined && sort !== "price_asc" && sort !== "price_desc")
+    (sort !== undefined && sort !== 'price_asc' && sort !== 'price_desc')
   ) {
     return {
       success: false,
-      message: "Invalid filter or pagination parameters",
+      message: 'Invalid filter or pagination parameters',
     };
   }
 
@@ -121,22 +114,21 @@ export const parseProductQuery = (
     brand: typeof query.brand === 'string' ? query.brand.trim() : undefined,
     inStock: query.inStock === undefined ? undefined : query.inStock === 'true',
   };
-  if ((data.brand && data.brand.length > 160) || (query.inStock !== undefined && !['true','false'].includes(String(query.inStock)))) return { success: false, message: 'Invalid product filters' };
+  if (
+    (data.brand && data.brand.length > 160) ||
+    (query.inStock !== undefined && !['true', 'false'].includes(String(query.inStock)))
+  )
+    return { success: false, message: 'Invalid product filters' };
 
   if (allowIsActive) {
-    if (
-      rawIsActive !== undefined &&
-      rawIsActive !== "true" &&
-      rawIsActive !== "false"
-    ) {
+    if (rawIsActive !== undefined && rawIsActive !== 'true' && rawIsActive !== 'false') {
       return {
         success: false,
-        message: "Invalid filter or pagination parameters",
+        message: 'Invalid filter or pagination parameters',
       };
     }
 
-    data.isActive =
-      rawIsActive === undefined ? undefined : rawIsActive === "true";
+    data.isActive = rawIsActive === undefined ? undefined : rawIsActive === 'true';
   }
 
   return {

@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from 'express';
 
 import {
   ShippingError,
@@ -8,7 +8,7 @@ import {
   getMyShipmentByOrder,
   getAdminShipment,
   getAdminShipments,
-} from "./shipping.service";
+} from './shipping.service';
 
 const run =
   (fn: (req: Request, res: Response) => Promise<void>) =>
@@ -20,15 +20,15 @@ const currentUserId = (req: Request): string => {
   const id = req.user?.userId;
 
   if (!id) {
-    throw new ShippingError("Authentication required", 401);
+    throw new ShippingError('Authentication required', 401);
   }
 
   return id;
 };
 
 const pathParam = (value: string | string[] | undefined): string => {
-  if (typeof value !== "string") {
-    throw new ShippingError("Invalid path parameter", 400);
+  if (typeof value !== 'string') {
+    throw new ShippingError('Invalid path parameter', 400);
   }
 
   return value;
@@ -48,7 +48,7 @@ export const createAdminShipment = run(async (req, res) => {
   );
 
   res.status(201).json({
-    message: "Shipment created",
+    message: 'Shipment created',
     shipment,
   });
 });
@@ -63,7 +63,7 @@ export const changeAdminShipmentStatus = run(async (req, res) => {
   );
 
   res.status(200).json({
-    message: "Shipment status processed",
+    message: 'Shipment status processed',
     shipment,
   });
 });
@@ -79,18 +79,11 @@ export const detailAdminShipment = run(async (req, res) => {
 });
 
 export const listMyShipments = run(async (req, res) => {
-  res
-    .status(200)
-    .json(
-      await getMyShipments(currentUserId(req), req.query.page, req.query.limit),
-    );
+  res.status(200).json(await getMyShipments(currentUserId(req), req.query.page, req.query.limit));
 });
 
 export const detailMyShipment = run(async (req, res) => {
   res.status(200).json({
-    shipment: await getMyShipmentByOrder(
-      currentUserId(req),
-      pathParam(req.params.orderId),
-    ),
+    shipment: await getMyShipmentByOrder(currentUserId(req), pathParam(req.params.orderId)),
   });
 });

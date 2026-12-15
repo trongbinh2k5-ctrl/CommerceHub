@@ -1,4 +1,4 @@
-import { Schema, model } from "mongoose";
+import { Schema, model } from 'mongoose';
 const userSchema = new Schema(
   {
     fullName: { type: String, required: true, trim: true },
@@ -24,8 +24,8 @@ const userSchema = new Schema(
 
     role: {
       type: String,
-      enum: ["CUSTOMER", "STAFF", "ADMIN"],
-      default: "CUSTOMER",
+      enum: ['CUSTOMER', 'STAFF', 'ADMIN'],
+      default: 'CUSTOMER',
       required: true,
     },
 
@@ -39,4 +39,4 @@ const userSchema = new Schema(
   },
 );
 
-export const User = model("User", userSchema);
+export const User = model('User', userSchema);

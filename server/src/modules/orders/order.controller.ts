@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction } from 'express';
 
 import {
   OrderError,
@@ -9,18 +9,14 @@ import {
   cancelMyOrder,
   getAllOrders,
   updateOrderStatus,
-} from "./order.service";
+} from './order.service';
 
-import { isValidIdempotencyKey } from "./checkout-idempotency";
+import { isValidIdempotencyKey } from './checkout-idempotency';
 
-import { Order, OrderStatus } from "./order.model";
+import { Order, OrderStatus } from './order.model';
 import { listOrderRecords } from '../operations/list-query';
 
-const handleOrderError = (
-  error: unknown,
-  res: Response,
-  next: NextFunction,
-) => {
+const handleOrderError = (error: unknown, res: Response, next: NextFunction) => {
   if (error instanceof OrderError) {
     res.status(error.statusCode).json({
       success: false,
@@ -30,10 +26,10 @@ const handleOrderError = (
   }
 
   if (
-    typeof error === "object" &&
+    typeof error === 'object' &&
     error !== null &&
-    "statusCode" in error &&
-    typeof (error as { statusCode: unknown }).statusCode === "number"
+    'statusCode' in error &&
+    typeof (error as { statusCode: unknown }).statusCode === 'number'
   ) {
     const err = error as { statusCode: number; message: string };
     res.status(err.statusCode).json({
@@ -47,21 +43,23 @@ const handleOrderError = (
 };
 
 // POST /api/orders
-export const createMyOrder = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const createMyOrder = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { addressId, couponCode, expectedTotal, paymentMethod } = req.body ?? {};
-    if (expectedTotal !== undefined && (!Number.isSafeInteger(expectedTotal) || expectedTotal < 0)) { res.status(400).json({ success: false, message: 'Tổng tiền xác nhận không hợp lệ.' }); return; }
+    if (
+      expectedTotal !== undefined &&
+      (!Number.isSafeInteger(expectedTotal) || expectedTotal < 0)
+    ) {
+      res.status(400).json({ success: false, message: 'Tổng tiền xác nhận không hợp lệ.' });
+      return;
+    }
 
-    const checkoutKey = req.get("Idempotency-Key");
+    const checkoutKey = req.get('Idempotency-Key');
 
     if (!isValidOrderId(addressId)) {
       res.status(400).json({
         success: false,
-        message: "Invalid addressId",
+        message: 'Invalid addressId',
       });
       return;
     }
@@ -69,8 +67,7 @@ export const createMyOrder = async (
     if (!isValidIdempotencyKey(checkoutKey)) {
       res.status(400).json({
         success: false,
-        message:
-          "Idempotency-Key must contain 16-128 letters, digits, underscores or hyphens",
+        message: 'Idempotency-Key must contain 16-128 letters, digits, underscores or hyphens',
       });
       return;
     }
@@ -86,9 +83,7 @@ export const createMyOrder = async (
 
     res.status(replayed ? 200 : 201).json({
       success: true,
-      message: replayed
-        ? "Existing order returned"
-        : "Order created successfully",
+      message: replayed ? 'Existing order returned' : 'Order created successfully',
       data: order,
     });
   } catch (error) {
@@ -97,13 +92,15 @@ export const createMyOrder = async (
 };
 
 // GET /api/orders
-export const getMyOrderList = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getMyOrderList = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    if (Object.keys(req.query).length) { res.json({success:true,...await listOrderRecords(Order,req.query,Object.values(OrderStatus),req.user!.userId)}); return; }
+    if (Object.keys(req.query).length) {
+      res.json({
+        success: true,
+        ...(await listOrderRecords(Order, req.query, Object.values(OrderStatus), req.user!.userId)),
+      });
+      return;
+    }
     const orders = await getMyOrders(req.user!.userId);
 
     res.json({
@@ -116,18 +113,14 @@ export const getMyOrderList = async (
 };
 
 // GET /api/orders/:id
-export const getMyOrderDetail = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getMyOrderDetail = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
 
     if (!isValidOrderId(id)) {
       res.status(400).json({
         success: false,
-        message: "Invalid order ID",
+        message: 'Invalid order ID',
       });
       return;
     }
@@ -144,18 +137,14 @@ export const getMyOrderDetail = async (
 };
 
 // PATCH /api/orders/:id/cancel
-export const cancelMyOrderController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const cancelMyOrderController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
 
     if (!isValidOrderId(id)) {
       res.status(400).json({
         success: false,
-        message: "Invalid order ID",
+        message: 'Invalid order ID',
       });
       return;
     }
@@ -164,7 +153,7 @@ export const cancelMyOrderController = async (
 
     res.json({
       success: true,
-      message: "Order cancelled successfully",
+      message: 'Order cancelled successfully',
       data: order,
     });
   } catch (error) {
@@ -173,13 +162,15 @@ export const cancelMyOrderController = async (
 };
 
 // GET /api/admin/orders
-export const getAdminOrderList = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getAdminOrderList = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    if (Object.keys(req.query).length) { res.json({success:true,...await listOrderRecords(Order,req.query,Object.values(OrderStatus))}); return; }
+    if (Object.keys(req.query).length) {
+      res.json({
+        success: true,
+        ...(await listOrderRecords(Order, req.query, Object.values(OrderStatus))),
+      });
+      return;
+    }
     const orders = await getAllOrders();
 
     res.json({
@@ -192,11 +183,7 @@ export const getAdminOrderList = async (
 };
 
 // PATCH /api/admin/orders/:id/status
-export const changeOrderStatus = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const changeOrderStatus = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const { status } = req.body ?? {};
@@ -205,7 +192,7 @@ export const changeOrderStatus = async (
     if (!actorId) {
       res.status(401).json({
         success: false,
-        message: "Authentication required",
+        message: 'Authentication required',
       });
       return;
     }
@@ -213,18 +200,15 @@ export const changeOrderStatus = async (
     if (!isValidOrderId(id)) {
       res.status(400).json({
         success: false,
-        message: "Invalid order ID",
+        message: 'Invalid order ID',
       });
       return;
     }
 
-    if (
-      typeof status !== "string" ||
-      !Object.values(OrderStatus).includes(status as OrderStatus)
-    ) {
+    if (typeof status !== 'string' || !Object.values(OrderStatus).includes(status as OrderStatus)) {
       res.status(400).json({
         success: false,
-        message: "Invalid order status",
+        message: 'Invalid order status',
       });
       return;
     }
@@ -233,7 +217,7 @@ export const changeOrderStatus = async (
 
     res.json({
       success: true,
-      message: "Order status updated successfully",
+      message: 'Order status updated successfully',
       data: order,
     });
   } catch (error) {

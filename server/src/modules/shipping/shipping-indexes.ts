@@ -1,12 +1,12 @@
-import "dotenv/config";
+import 'dotenv/config';
 
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
-import { Shipment } from "./shipping.model";
+import { Shipment } from './shipping.model';
 
 async function main() {
   if (!process.env.MONGODB_URI) {
-    throw new Error("MONGODB_URI is required");
+    throw new Error('MONGODB_URI is required');
   }
 
   await mongoose.connect(process.env.MONGODB_URI);
@@ -15,7 +15,7 @@ async function main() {
     const duplicateOrders = await Shipment.aggregate([
       {
         $group: {
-          _id: "$orderId",
+          _id: '$orderId',
           count: { $sum: 1 },
         },
       },
@@ -30,7 +30,7 @@ async function main() {
     const duplicateTracking = await Shipment.aggregate([
       {
         $group: {
-          _id: "$trackingCode",
+          _id: '$trackingCode',
           count: { $sum: 1 },
         },
       },
@@ -43,12 +43,12 @@ async function main() {
     ]);
 
     if (duplicateOrders.length || duplicateTracking.length) {
-      throw new Error("Duplicate shipments/tracking codes detected");
+      throw new Error('Duplicate shipments/tracking codes detected');
     }
 
     await Shipment.createIndexes();
 
-    console.log("Shipment indexes created successfully");
+    console.log('Shipment indexes created successfully');
   } finally {
     await mongoose.disconnect();
   }

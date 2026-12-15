@@ -1,6 +1,6 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction } from 'express';
 
-import { isValidOrderId } from "../orders/order.service";
+import { isValidOrderId } from '../orders/order.service';
 import { Payment, PaymentStatus } from './payment.model';
 import { listOrderRecords } from '../operations/list-query';
 
@@ -10,13 +10,9 @@ import {
   getPaymentByOrderId,
   getAllPayments,
   confirmCodPayment,
-} from "./payment.service";
+} from './payment.service';
 
-const handlePaymentError = (
-  error: unknown,
-  res: Response,
-  next: NextFunction,
-) => {
+const handlePaymentError = (error: unknown, res: Response, next: NextFunction) => {
   if (error instanceof PaymentError) {
     res.status(error.statusCode).json({
       success: false,
@@ -29,18 +25,14 @@ const handlePaymentError = (
 };
 
 // GET /api/payments/orders/:orderId
-export const getMyPayment = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getMyPayment = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { orderId } = req.params;
 
     if (!isValidOrderId(orderId)) {
       res.status(400).json({
         success: false,
-        message: "Invalid order ID",
+        message: 'Invalid order ID',
       });
       return;
     }
@@ -57,13 +49,15 @@ export const getMyPayment = async (
 };
 
 // GET /api/admin/payments
-export const getAdminPayments = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getAdminPayments = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    if (Object.keys(req.query).length) { res.json({success:true,...await listOrderRecords(Payment,req.query,Object.values(PaymentStatus))}); return; }
+    if (Object.keys(req.query).length) {
+      res.json({
+        success: true,
+        ...(await listOrderRecords(Payment, req.query, Object.values(PaymentStatus))),
+      });
+      return;
+    }
     const payments = await getAllPayments();
 
     res.json({
@@ -76,18 +70,14 @@ export const getAdminPayments = async (
 };
 
 // GET /api/admin/payments/orders/:orderId
-export const getAdminPaymentDetail = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getAdminPaymentDetail = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { orderId } = req.params;
 
     if (!isValidOrderId(orderId)) {
       res.status(400).json({
         success: false,
-        message: "Invalid order ID",
+        message: 'Invalid order ID',
       });
       return;
     }
@@ -104,18 +94,14 @@ export const getAdminPaymentDetail = async (
 };
 
 // PATCH /api/admin/payments/orders/:orderId/confirm
-export const confirmAdminCodPayment = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const confirmAdminCodPayment = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { orderId } = req.params;
 
     if (!isValidOrderId(orderId)) {
       res.status(400).json({
         success: false,
-        message: "Invalid order ID",
+        message: 'Invalid order ID',
       });
       return;
     }
@@ -124,7 +110,7 @@ export const confirmAdminCodPayment = async (
 
     res.json({
       success: true,
-      message: "COD payment confirmed successfully",
+      message: 'COD payment confirmed successfully',
       data: payment,
     });
   } catch (error) {

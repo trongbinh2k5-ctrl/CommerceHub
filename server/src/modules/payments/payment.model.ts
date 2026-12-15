@@ -1,23 +1,23 @@
-import { Schema, model } from "mongoose";
-import { PaymentMethod } from "../orders/order.model";
+import { Schema, model } from 'mongoose';
+import { PaymentMethod } from '../orders/order.model';
 
 export enum PaymentStatus {
-  PENDING = "PENDING",
-  PAID = "PAID",
-  CANCELLED = "CANCELLED",
+  PENDING = 'PENDING',
+  PAID = 'PAID',
+  CANCELLED = 'CANCELLED',
 }
 
 const paymentSchema = new Schema(
   {
     orderId: {
       type: Schema.Types.ObjectId,
-      ref: "Order",
+      ref: 'Order',
       required: true,
       immutable: true,
     },
     userId: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
       immutable: true,
     },
@@ -34,7 +34,7 @@ const paymentSchema = new Schema(
       immutable: true,
       validate: {
         validator: (value: number) => Number.isSafeInteger(value),
-        message: "Payment amount must be a safe integer",
+        message: 'Payment amount must be a safe integer',
       },
     },
     status: {
@@ -48,15 +48,26 @@ const paymentSchema = new Schema(
       default: null,
     },
     activeVnpayRef: { type: String, default: null },
-    refundStatus: {type:String,enum:['REQUESTED','PROCESSING','COMPLETED'],default:null},
-    refundRequestedAt: {type:Date,default:null},
-    refundProcessingAt: {type:Date,default:null},
-    refundRecipientSubmittedAt: {type:Date,default:null},
-    refundRecipient: {type:new Schema({bankName:{type:String,required:true,maxlength:80},accountNumber:{type:String,required:true,maxlength:30},accountHolder:{type:String,required:true,maxlength:100}},{_id:false}),select:false,default:null},
-    refundedAt: {type:Date,default:null},
-    refundAmount: {type:Number,min:0,default:0},
-    refundReference: {type:String,maxlength:120},
-    refundConfirmedBy: {type:Schema.Types.ObjectId,ref:'User',default:null},
+    refundStatus: { type: String, enum: ['REQUESTED', 'PROCESSING', 'COMPLETED'], default: null },
+    refundRequestedAt: { type: Date, default: null },
+    refundProcessingAt: { type: Date, default: null },
+    refundRecipientSubmittedAt: { type: Date, default: null },
+    refundRecipient: {
+      type: new Schema(
+        {
+          bankName: { type: String, required: true, maxlength: 80 },
+          accountNumber: { type: String, required: true, maxlength: 30 },
+          accountHolder: { type: String, required: true, maxlength: 100 },
+        },
+        { _id: false },
+      ),
+      select: false,
+      default: null,
+    },
+    refundedAt: { type: Date, default: null },
+    refundAmount: { type: Number, min: 0, default: 0 },
+    refundReference: { type: String, maxlength: 120 },
+    refundConfirmedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     activeSepayRef: { type: String, default: null },
     gatewayTransactionNo: { type: String, default: null },
     cancelledAt: {
@@ -65,7 +76,7 @@ const paymentSchema = new Schema(
     },
     confirmedBy: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       default: null,
     },
   },
@@ -73,7 +84,10 @@ const paymentSchema = new Schema(
 );
 
 paymentSchema.index({ orderId: 1 }, { unique: true });
-paymentSchema.index({refundReference:1},{unique:true,partialFilterExpression:{refundReference:{$type:'string'}}});
+paymentSchema.index(
+  { refundReference: 1 },
+  { unique: true, partialFilterExpression: { refundReference: { $type: 'string' } } },
+);
 
 paymentSchema.index({
   userId: 1,
@@ -85,4 +99,4 @@ paymentSchema.index({
   createdAt: -1,
 });
 
-export const Payment = model("Payment", paymentSchema);
+export const Payment = model('Payment', paymentSchema);

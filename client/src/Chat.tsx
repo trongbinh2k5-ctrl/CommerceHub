@@ -1,20 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  MessageCircle,
-  X,
-  ArrowLeft,
-  Send,
-  Bot,
-  Headphones,
-  ExternalLink,
-} from "lucide-react";
-import { api, money } from "./api";
-import { useSession } from "./context";
-import { State } from "./components";
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { MessageCircle, X, ArrowLeft, Send, Bot, Headphones, ExternalLink } from 'lucide-react';
+import { api, money } from './api';
+import { useSession } from './context';
+import { State } from './components';
 
-type Kind = "STORE" | "BOT";
+type Kind = 'STORE' | 'BOT';
 type Person = { _id: string; fullName: string };
 type Conversation = {
   _id: string;
@@ -51,76 +43,63 @@ type Thread = {
   hasMore: boolean;
 };
 const statuses: Record<string, string> = {
-  WAITING: "Chờ tiếp nhận",
-  ACTIVE: "Đang xử lý",
-  CLOSED: "Đã đóng",
+  WAITING: 'Chờ tiếp nhận',
+  ACTIVE: 'Đang xử lý',
+  CLOSED: 'Đã đóng',
 };
-const personName = (p: Person | string | null) =>
-  p && typeof p !== "string" ? p.fullName : "";
-const personId = (p: Person | string | null) =>
-  typeof p === "string" ? p : p?._id;
+const personName = (p: Person | string | null) => (p && typeof p !== 'string' ? p.fullName : '');
+const personId = (p: Person | string | null) => (typeof p === 'string' ? p : p?._id);
 const suggestions = [
-  "Tìm laptop dưới 20 triệu",
-  "Gợi ý màn hình",
-  "Chính sách bảo hành",
-  "Tra cứu đơn hàng",
+  'Tìm laptop dưới 20 triệu',
+  'Gợi ý màn hình',
+  'Chính sách bảo hành',
+  'Tra cứu đơn hàng',
 ];
 
 export function useChatUnread(enabled = true) {
   const { user } = useSession();
   return useQuery({
-    queryKey: ["chat-unread", user?.id],
-    queryFn: () => api<{ count: number }>("/chat/unread"),
+    queryKey: ['chat-unread', user?.id],
+    queryFn: () => api<{ count: number }>('/chat/unread'),
     enabled: enabled && !!user && !user.mustChangePassword,
     refetchInterval: 15000,
   });
 }
 
-function Bubbles({
-  messages,
-  staff = false,
-}: {
-  messages: Message[];
-  staff?: boolean;
-}) {
+function Bubbles({ messages, staff = false }: { messages: Message[]; staff?: boolean }) {
   return (
     <>
       {messages.map((m) => (
         <article
           key={m._id}
-          className={`chat-message ${(staff ? ["STAFF", "ADMIN"].includes(m.senderRole) : m.senderRole === "CUSTOMER") ? "mine" : ""}`}
+          className={`chat-message ${(staff ? ['STAFF', 'ADMIN'].includes(m.senderRole) : m.senderRole === 'CUSTOMER') ? 'mine' : ''}`}
         >
           <span className="chat-sender">
-            {m.senderRole === "BOT"
-              ? "Trợ lý tự động"
-              : m.senderRole === "CUSTOMER"
-                ? "Khách hàng"
-                : m.senderRole === "ADMIN"
-                  ? "Admin"
-                  : "Nhân viên BerylCore"}
+            {m.senderRole === 'BOT'
+              ? 'Trợ lý tự động'
+              : m.senderRole === 'CUSTOMER'
+                ? 'Khách hàng'
+                : m.senderRole === 'ADMIN'
+                  ? 'Admin'
+                  : 'Nhân viên BerylCore'}
           </span>
           <p>{m.text}</p>
           {m.cards?.map((c) => (
-            <Link
-              key={c.productId}
-              className="chat-product"
-              to={"/products/" + c.productId}
-            >
+            <Link key={c.productId} className="chat-product" to={'/products/' + c.productId}>
               {c.imageUrl && <img src={c.imageUrl} alt="" loading="lazy" />}
               <span>
                 <strong>{c.name}</strong>
-                <span>{c.price > 0 ? money(c.price) : "Liên hệ báo giá"}</span>
+                <span>{c.price > 0 ? money(c.price) : 'Liên hệ báo giá'}</span>
                 <small>
-                  {c.stock > 0 ? `Còn ${c.stock} sản phẩm` : "Hết hàng"} · Xem
-                  chi tiết ↗
+                  {c.stock > 0 ? `Còn ${c.stock} sản phẩm` : 'Hết hàng'} · Xem chi tiết ↗
                 </small>
               </span>
             </Link>
           ))}
           <time dateTime={m.createdAt}>
-            {new Date(m.createdAt).toLocaleTimeString("vi-VN", {
-              hour: "2-digit",
-              minute: "2-digit",
+            {new Date(m.createdAt).toLocaleTimeString('vi-VN', {
+              hour: '2-digit',
+              minute: '2-digit',
             })}
           </time>
         </article>
@@ -142,16 +121,16 @@ export function ChatWorkspace({
 }) {
   const { user, notify } = useSession(),
     cache = useQueryClient();
-  const staff = !!user && user.role !== "CUSTOMER";
-  const [selected, setSelected] = useState(""),
+  const staff = !!user && user.role !== 'CUSTOMER';
+  const [selected, setSelected] = useState(''),
     [page, setPage] = useState(1),
-    [status, setStatus] = useState("");
-  const [draft, setDraft] = useState(""),
+    [status, setStatus] = useState('');
+  const [draft, setDraft] = useState(''),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState('');
   const [older, setOlder] = useState<Message[]>([]),
     [historyMore, setHistoryMore] = useState(true),
-    [assign, setAssign] = useState("");
+    [assign, setAssign] = useState('');
   const [handoff, setHandoff] = useState<string | null>(null);
   const pending = useRef<{
     text: string;
@@ -164,30 +143,26 @@ export function ChatWorkspace({
     lastRead = useRef(0),
     initialStarted = useRef(false);
   const conversations = useQuery({
-    queryKey: ["chat-list", user?.id, page, status],
+    queryKey: ['chat-list', user?.id, page, status],
     queryFn: () =>
-      api<Conversation[]>(
-        `/chat/conversations?page=${page}${status ? "&status=" + status : ""}`,
-      ),
+      api<Conversation[]>(`/chat/conversations?page=${page}${status ? '&status=' + status : ''}`),
     enabled: !!user,
     refetchInterval: 5000,
   });
   const thread = useQuery({
-    queryKey: ["chat-thread", user?.id, selected],
+    queryKey: ['chat-thread', user?.id, selected],
     queryFn: () => api<Thread>(`/chat/conversations/${selected}/messages`),
     enabled: !!user && !!selected,
     refetchInterval: 3000,
   });
   const agents = useQuery({
-    queryKey: ["chat-agents"],
-    queryFn: () => api<Person[]>("/chat/staff"),
-    enabled: user?.role === "ADMIN",
+    queryKey: ['chat-agents'],
+    queryFn: () => api<Person[]>('/chat/staff'),
+    enabled: user?.role === 'ADMIN',
   });
   const c = thread.data?.data.conversation;
   const merged = [
-    ...new Map(
-      [...older, ...(thread.data?.data.messages || [])].map((m) => [m.seq, m]),
-    ).values(),
+    ...new Map([...older, ...(thread.data?.data.messages || [])].map((m) => [m.seq, m])).values(),
   ].sort((a, b) => a.seq - b.seq);
   // After a long background pause, show one contiguous suffix; older paging fills any missing interval.
   let first = Math.max(0, merged.length - 1);
@@ -197,27 +172,27 @@ export function ChatWorkspace({
   const canReply = !!c?.open && (!staff || personId(c.assignedTo) === user?.id);
   const invalidate = async () => {
     await Promise.all([
-      cache.invalidateQueries({ queryKey: ["chat-list"] }),
-      cache.invalidateQueries({ queryKey: ["chat-thread"] }),
-      cache.invalidateQueries({ queryKey: ["chat-unread"] }),
+      cache.invalidateQueries({ queryKey: ['chat-list'] }),
+      cache.invalidateQueries({ queryKey: ['chat-thread'] }),
+      cache.invalidateQueries({ queryKey: ['chat-unread'] }),
     ]);
   };
   const select = (id: string) => {
     setSelected(id);
-    setDraft("");
+    setDraft('');
     pending.current = null;
     setOlder([]);
     setHistoryMore(true);
-    setError("");
+    setError('');
     lastRead.current = 0;
     nearBottom.current = true;
     setHandoff(null);
   };
   const start = async (kind: Kind) => {
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      const result = await api<Conversation>("/chat/conversations", "POST", {
+      const result = await api<Conversation>('/chat/conversations', 'POST', {
         kind,
       });
       select(result.data._id);
@@ -229,7 +204,7 @@ export function ChatWorkspace({
     }
   };
   useEffect(() => {
-    if (initialKind && user?.role === "CUSTOMER" && !initialStarted.current) {
+    if (initialKind && user?.role === 'CUSTOMER' && !initialStarted.current) {
       initialStarted.current = true;
       void start(initialKind);
     }
@@ -238,7 +213,7 @@ export function ChatWorkspace({
     if (
       !c ||
       !nearBottom.current ||
-      document.visibilityState !== "visible" ||
+      document.visibilityState !== 'visible' ||
       (staff && personId(c.assignedTo) !== user?.id) ||
       lastRead.current >= c.seq
     )
@@ -246,8 +221,8 @@ export function ChatWorkspace({
     const seq = c.seq;
     lastRead.current = seq;
     try {
-      await api(`/chat/conversations/${c._id}/read`, "PATCH", { seq });
-      await cache.invalidateQueries({ queryKey: ["chat-unread"] });
+      await api(`/chat/conversations/${c._id}/read`, 'PATCH', { seq });
+      await cache.invalidateQueries({ queryKey: ['chat-unread'] });
     } catch {
       lastRead.current = 0;
     }
@@ -262,13 +237,13 @@ export function ChatWorkspace({
     const visible = () => {
       void markRead();
     };
-    document.addEventListener("visibilitychange", visible);
-    return () => document.removeEventListener("visibilitychange", visible);
+    document.addEventListener('visibilitychange', visible);
+    return () => document.removeEventListener('visibilitychange', visible);
   }, [c?.seq, selected]);
   const send = async (value = draft) => {
     if (!value.trim() || !selected || busy) return;
     setBusy(true);
-    setError("");
+    setError('');
     if (
       !pending.current ||
       pending.current.text !== value.trim() ||
@@ -281,41 +256,28 @@ export function ChatWorkspace({
         productId,
       };
     try {
-      await api(
-        `/chat/conversations/${selected}/messages`,
-        "POST",
-        pending.current,
-      );
+      await api(`/chat/conversations/${selected}/messages`, 'POST', pending.current);
       pending.current = null;
-      setDraft("");
+      setDraft('');
       nearBottom.current = true;
       await invalidate();
     } catch (e) {
-      setError(
-        (e as Error).message +
-          " Bạn có thể bấm gửi lại; hệ thống sẽ tránh lưu trùng.",
-      );
+      setError((e as Error).message + ' Bạn có thể bấm gửi lại; hệ thống sẽ tránh lưu trùng.');
     } finally {
       setBusy(false);
     }
   };
   const action = async (action: string) => {
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      await api(`/chat/conversations/${selected}`, "PATCH", {
+      await api(`/chat/conversations/${selected}`, 'PATCH', {
         action,
-        ...(action === "assign" ? { assignedTo: assign } : {}),
+        ...(action === 'assign' ? { assignedTo: assign } : {}),
       });
-      if (action === "assign") {
-        const name = agents.data?.data.find(
-          (agent) => agent._id === assign,
-        )?.fullName;
-        notify(
-          name
-            ? `Đã phân công hội thoại cho ${name}.`
-            : "Đã phân công hội thoại thành công.",
-        );
+      if (action === 'assign') {
+        const name = agents.data?.data.find((agent) => agent._id === assign)?.fullName;
+        notify(name ? `Đã phân công hội thoại cho ${name}.` : 'Đã phân công hội thoại thành công.');
       }
       await invalidate();
     } catch (e) {
@@ -327,7 +289,7 @@ export function ChatWorkspace({
   const loadOlder = async () => {
     if (!messages.length || busy) return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
       const result = await api<Thread>(
         `/chat/conversations/${selected}/messages?before=${messages[0].seq}`,
@@ -344,14 +306,13 @@ export function ChatWorkspace({
   const transfer = async () => {
     if (!handoff?.trim() || busy) return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      const target = await api<Conversation>("/chat/conversations", "POST", {
-        kind: "STORE",
+      const target = await api<Conversation>('/chat/conversations', 'POST', {
+        kind: 'STORE',
       });
       const key =
-        pending.current?.id === target.data._id &&
-        pending.current.text === handoff.trim()
+        pending.current?.id === target.data._id && pending.current.text === handoff.trim()
           ? pending.current.clientId
           : crypto.randomUUID();
       pending.current = {
@@ -360,11 +321,7 @@ export function ChatWorkspace({
         clientId: key,
         productId,
       };
-      await api(
-        `/chat/conversations/${target.data._id}/messages`,
-        "POST",
-        pending.current,
-      );
+      await api(`/chat/conversations/${target.data._id}/messages`, 'POST', pending.current);
       select(target.data._id);
       await invalidate();
     } catch (e) {
@@ -375,28 +332,24 @@ export function ChatWorkspace({
   };
   return (
     <div
-      className={`chat-workspace ${compact ? "compact" : ""} ${selected ? "has-selection" : ""}`}
+      className={`chat-workspace ${compact ? 'compact' : ''} ${selected ? 'has-selection' : ''}`}
     >
       <aside className="chat-inbox" aria-label="Danh sách hội thoại">
         <div className="chat-inbox-heading">
-          <h2>{staff ? "Hội thoại khách hàng" : "Tin nhắn của bạn"}</h2>
+          <h2>{staff ? 'Hội thoại khách hàng' : 'Tin nhắn của bạn'}</h2>
           {onBack && (
-            <button
-              className="icon-button"
-              onClick={onBack}
-              aria-label="Quay lại lựa chọn chat"
-            >
+            <button className="icon-button" onClick={onBack} aria-label="Quay lại lựa chọn chat">
               <ArrowLeft size={18} />
             </button>
           )}
         </div>
         {!staff && (
           <div className="chat-start">
-            <button disabled={busy} onClick={() => start("STORE")}>
+            <button disabled={busy} onClick={() => start('STORE')}>
               <Headphones size={17} />
               Chat với cửa hàng
             </button>
-            <button disabled={busy} onClick={() => start("BOT")}>
+            <button disabled={busy} onClick={() => start('BOT')}>
               <Bot size={17} />
               Trợ lý tự động
             </button>
@@ -429,34 +382,29 @@ export function ChatWorkspace({
           {!conversations.data?.data.length && (
             <p className="chat-hint">
               {staff
-                ? "Chưa có hội thoại trong danh sách này."
-                : "Bắt đầu trò chuyện để nhận tư vấn. Lịch sử sẽ được lưu trong tài khoản."}
+                ? 'Chưa có hội thoại trong danh sách này.'
+                : 'Bắt đầu trò chuyện để nhận tư vấn. Lịch sử sẽ được lưu trong tài khoản.'}
             </p>
           )}
           {conversations.data?.data.map((item) => (
             <button
               key={item._id}
-              className={`chat-inbox-item ${selected === item._id ? "selected" : ""}`}
+              className={`chat-inbox-item ${selected === item._id ? 'selected' : ''}`}
               onClick={() => select(item._id)}
             >
               <strong>
                 {staff
-                  ? personName(item.customerId) || "Khách hàng"
-                  : item.kind === "BOT"
-                    ? "Trợ lý tự động"
-                    : "Cửa hàng BerylCore"}
-                {item.unread && (
-                  <span
-                    className="chat-unread-dot"
-                    aria-label="Có tin chưa đọc"
-                  />
-                )}
+                  ? personName(item.customerId) || 'Khách hàng'
+                  : item.kind === 'BOT'
+                    ? 'Trợ lý tự động'
+                    : 'Cửa hàng BerylCore'}
+                {item.unread && <span className="chat-unread-dot" aria-label="Có tin chưa đọc" />}
               </strong>
               <small>
-                {item.kind === "BOT" ? "Tự động" : statuses[item.status]} ·{" "}
-                {new Date(item.updatedAt).toLocaleDateString("vi-VN")}
+                {item.kind === 'BOT' ? 'Tự động' : statuses[item.status]} ·{' '}
+                {new Date(item.updatedAt).toLocaleDateString('vi-VN')}
               </small>
-              <span>{item.preview || "Chưa có tin nhắn"}</span>
+              <span>{item.preview || 'Chưa có tin nhắn'}</span>
             </button>
           ))}
         </State>
@@ -469,9 +417,7 @@ export function ChatWorkspace({
               {page}/{conversations.data?.pagination?.totalPages}
             </span>
             <button
-              disabled={
-                page >= (conversations.data?.pagination?.totalPages || 1)
-              }
+              disabled={page >= (conversations.data?.pagination?.totalPages || 1)}
               onClick={() => setPage((v) => v + 1)}
             >
               Sau
@@ -484,14 +430,12 @@ export function ChatWorkspace({
           <div className="chat-welcome">
             <MessageCircle size={40} />
             <h2>
-              {staff
-                ? "Tiếp nhận và hỗ trợ khách hàng"
-                : "BerylCore luôn sẵn sàng lắng nghe"}
+              {staff ? 'Tiếp nhận và hỗ trợ khách hàng' : 'BerylCore luôn sẵn sàng lắng nghe'}
             </h2>
             <p>
               {staff
-                ? "Chọn hội thoại trong hàng chờ, sau đó tiếp nhận để trả lời."
-                : "Chọn chat với cửa hàng hoặc thử trợ lý tự động."}
+                ? 'Chọn hội thoại trong hàng chờ, sau đó tiếp nhận để trả lời.'
+                : 'Chọn chat với cửa hàng hoặc thử trợ lý tự động.'}
             </p>
           </div>
         ) : (
@@ -499,47 +443,37 @@ export function ChatWorkspace({
             <div className="chat-thread-heading">
               <button
                 className="icon-button chat-back"
-                onClick={() => select("")}
+                onClick={() => select('')}
                 aria-label="Về danh sách hội thoại"
               >
                 <ArrowLeft size={18} />
               </button>
               <div>
-                <strong>
-                  {c?.kind === "BOT" ? "Trợ lý tự động" : "Chat với cửa hàng"}
-                </strong>
+                <strong>{c?.kind === 'BOT' ? 'Trợ lý tự động' : 'Chat với cửa hàng'}</strong>
                 <small>
-                  {c?.kind === "BOT"
-                    ? "Hỗ trợ tìm thiết bị và mua sắm"
-                    : `${statuses[c?.status || "WAITING"]} ${personName(c?.assignedTo || null) ? "· " + personName(c?.assignedTo || null) : ""}`}
+                  {c?.kind === 'BOT'
+                    ? 'Hỗ trợ tìm thiết bị và mua sắm'
+                    : `${statuses[c?.status || 'WAITING']} ${personName(c?.assignedTo || null) ? '· ' + personName(c?.assignedTo || null) : ''}`}
                 </small>
               </div>
               {c && (
                 <button
                   className="chat-text-button"
-                  disabled={busy || (!c.open && user?.role !== "ADMIN")}
-                  onClick={() => action(c.open ? "close" : "reopen")}
+                  disabled={busy || (!c.open && user?.role !== 'ADMIN')}
+                  onClick={() => action(c.open ? 'close' : 'reopen')}
                 >
-                  {c.open
-                    ? "Đóng hội thoại"
-                    : user?.role === "ADMIN"
-                      ? "Mở lại"
-                      : "Đã đóng"}
+                  {c.open ? 'Đóng hội thoại' : user?.role === 'ADMIN' ? 'Mở lại' : 'Đã đóng'}
                 </button>
               )}
             </div>
             {staff && c?.open && (
               <div className="chat-controls">
                 {!c.assignedTo && (
-                  <button
-                    disabled={busy}
-                    className="button small"
-                    onClick={() => action("claim")}
-                  >
+                  <button disabled={busy} className="button small" onClick={() => action('claim')}>
                     Tiếp nhận hội thoại
                   </button>
                 )}
-                {user?.role === "ADMIN" && (
+                {user?.role === 'ADMIN' && (
                   <>
                     <label className="sr-only" htmlFor="chat-assignee">
                       Nhân viên phụ trách
@@ -556,21 +490,14 @@ export function ChatWorkspace({
                         </option>
                       ))}
                     </select>
-                    <button
-                      disabled={busy || !assign}
-                      onClick={() => action("assign")}
-                    >
+                    <button disabled={busy || !assign} onClick={() => action('assign')}>
                       Phân công
                     </button>
                   </>
                 )}
               </div>
             )}
-            <State
-              loading={thread.isLoading}
-              error={thread.error}
-              retry={() => thread.refetch()}
-            />
+            <State loading={thread.isLoading} error={thread.error} retry={() => thread.refetch()} />
             <div
               className="chat-messages"
               ref={scroll}
@@ -580,33 +507,27 @@ export function ChatWorkspace({
               aria-relevant="additions"
               onScroll={() => {
                 const el = scroll.current!;
-                nearBottom.current =
-                  el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+                nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
                 if (nearBottom.current) void markRead();
               }}
             >
               {!!messages.length &&
-                ((historyMore &&
-                  (thread.data?.data.hasMore || older.length > 0)) ||
+                ((historyMore && (thread.data?.data.hasMore || older.length > 0)) ||
                   historyGap) && (
-                  <button
-                    className="chat-load"
-                    disabled={busy}
-                    onClick={loadOlder}
-                  >
+                  <button className="chat-load" disabled={busy} onClick={loadOlder}>
                     Tải tin nhắn cũ hơn
                   </button>
                 )}
               {!messages.length && c && (
                 <p className="chat-hint">
-                  {c.kind === "BOT"
-                    ? "Chào bạn! Hãy hỏi về thiết bị hoặc chọn một gợi ý. Bạn có thể hỏi về sản phẩm, tài khoản, thanh toán và chính sách."
-                    : "Gửi câu hỏi của bạn. Cửa hàng sẽ trả lời khi có người tiếp nhận; hiện chưa có cam kết thời gian phản hồi."}
+                  {c.kind === 'BOT'
+                    ? 'Chào bạn! Hãy hỏi về thiết bị hoặc chọn một gợi ý. Bạn có thể hỏi về sản phẩm, tài khoản, thanh toán và chính sách.'
+                    : 'Gửi câu hỏi của bạn. Cửa hàng sẽ trả lời khi có người tiếp nhận; hiện chưa có cam kết thời gian phản hồi.'}
                 </p>
               )}
               <Bubbles messages={messages} staff={staff} />
             </div>
-            {c?.kind === "BOT" && c.open && (
+            {c?.kind === 'BOT' && c.open && (
               <div className="chat-suggestions">
                 {suggestions.map((s) => (
                   <button disabled={busy} key={s} onClick={() => send(s)}>
@@ -617,12 +538,12 @@ export function ChatWorkspace({
                   disabled={busy}
                   onClick={() =>
                     setHandoff(
-                      "Tôi cần nhân viên hỗ trợ.\n" +
+                      'Tôi cần nhân viên hỗ trợ.\n' +
                         messages
-                          .filter((m) => m.senderRole === "CUSTOMER")
+                          .filter((m) => m.senderRole === 'CUSTOMER')
                           .slice(-3)
                           .map((m) => m.text)
-                          .join("\n")
+                          .join('\n')
                           .slice(0, 1700),
                     )
                   }
@@ -655,9 +576,7 @@ export function ChatWorkspace({
               </p>
             )}
             {productId && canReply && (
-              <p className="chat-context">
-                Tin nhắn sẽ kèm sản phẩm bạn đang hỏi.
-              </p>
+              <p className="chat-context">Tin nhắn sẽ kèm sản phẩm bạn đang hỏi.</p>
             )}
             <form
               className="chat-composer"
@@ -668,18 +587,18 @@ export function ChatWorkspace({
             >
               <label
                 className="sr-only"
-                htmlFor={compact ? "chat-widget-input" : "chat-page-input"}
+                htmlFor={compact ? 'chat-widget-input' : 'chat-page-input'}
               >
                 Nội dung tin nhắn
               </label>
               <textarea
-                id={compact ? "chat-widget-input" : "chat-page-input"}
+                id={compact ? 'chat-widget-input' : 'chat-page-input'}
                 placeholder={
                   canReply
-                    ? "Nhập câu hỏi…"
+                    ? 'Nhập câu hỏi…'
                     : c?.open
-                      ? "Cần tiếp nhận để trả lời"
-                      : "Hội thoại đã đóng"
+                      ? 'Cần tiếp nhận để trả lời'
+                      : 'Hội thoại đã đóng'
                 }
                 maxLength={2000}
                 value={draft}
@@ -695,7 +614,7 @@ export function ChatWorkspace({
               </button>
             </form>
             <span className="chat-sync" role="status">
-              {busy ? "Đang xử lý…" : "Tin nhắn tự cập nhật mỗi vài giây"}
+              {busy ? 'Đang xử lý…' : 'Tin nhắn tự cập nhật mỗi vài giây'}
             </span>
           </>
         )}
@@ -709,57 +628,47 @@ export function ChatWorkspace({
   );
 }
 
-function GuestAssistant({
-  productId,
-  onBack,
-}: {
-  productId?: string;
-  onBack: () => void;
-}) {
+function GuestAssistant({ productId, onBack }: { productId?: string; onBack: () => void }) {
   const [messages, setMessages] = useState<Message[]>([]),
-    [draft, setDraft] = useState(""),
+    [draft, setDraft] = useState(''),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState('');
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
+    end.current?.scrollIntoView({ block: 'nearest' });
   }, [messages.length]);
   const send = async (value = draft) => {
     if (!value.trim() || busy) return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      const result = await api<{ text: string; cards?: Card[] }>(
-        "/chat/assistant",
-        "POST",
-        {
-          text: value.trim(),
-          productId,
-          recentQuestions: messages
-            .filter((m) => m.senderRole === "CUSTOMER")
-            .slice(-3)
-            .map((m) => m.text),
-        },
-      );
+      const result = await api<{ text: string; cards?: Card[] }>('/chat/assistant', 'POST', {
+        text: value.trim(),
+        productId,
+        recentQuestions: messages
+          .filter((m) => m.senderRole === 'CUSTOMER')
+          .slice(-3)
+          .map((m) => m.text),
+      });
       const now = new Date().toISOString();
       setMessages((v) => [
         ...v.slice(-38),
         {
           _id: crypto.randomUUID(),
           seq: v.length + 1,
-          senderRole: "CUSTOMER",
+          senderRole: 'CUSTOMER',
           text: value.trim(),
           createdAt: now,
         },
         {
           _id: crypto.randomUUID(),
           seq: v.length + 2,
-          senderRole: "BOT",
+          senderRole: 'BOT',
           ...result.data,
           createdAt: now,
         },
       ]);
-      setDraft("");
+      setDraft('');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -769,11 +678,7 @@ function GuestAssistant({
   return (
     <div className="chat-guest">
       <div className="chat-thread-heading">
-        <button
-          className="icon-button"
-          aria-label="Quay lại lựa chọn chat"
-          onClick={onBack}
-        >
+        <button className="icon-button" aria-label="Quay lại lựa chọn chat" onClick={onBack}>
           <ArrowLeft size={18} />
         </button>
         <div>
@@ -783,9 +688,8 @@ function GuestAssistant({
       </div>
       <div className="chat-messages" role="log" aria-live="polite">
         <p className="chat-hint">
-          Hỏi về thiết bị, giá hoặc chính sách. Phiên khách chỉ giữ tạm trong
-          cửa sổ này.{" "}
-          <Link to="/login" state={{ from: "/messages" }}>
+          Hỏi về thiết bị, giá hoặc chính sách. Phiên khách chỉ giữ tạm trong cửa sổ này.{' '}
+          <Link to="/login" state={{ from: '/messages' }}>
             Đăng nhập để lưu lịch sử hoặc gặp nhân viên.
           </Link>
         </p>
@@ -827,7 +731,7 @@ function GuestAssistant({
         </button>
       </form>
       <span className="chat-sync" role="status">
-        {busy ? "Đang tra cứu…" : "BerylCore · Trợ lý tự động"}
+        {busy ? 'Đang tra cứu…' : 'BerylCore · Trợ lý tự động'}
       </span>
     </div>
   );
@@ -840,17 +744,14 @@ export function ChatWidget() {
     [mode, setMode] = useState<Kind | null>(null),
     [product, setProduct] = useState<string | undefined>();
   const [promptDismissed, setPromptDismissed] = useState(false);
-  const [promptPhase, setPromptPhase] = useState<
-    "hidden" | "showing" | "hiding"
-  >("hidden");
+  const [promptPhase, setPromptPhase] = useState<'hidden' | 'showing' | 'hiding'>('hidden');
   const launcher = useRef<HTMLButtonElement>(null),
     panel = useRef<HTMLDivElement>(null);
-  const hidden =
-    location.pathname.startsWith("/admin") || location.pathname === "/messages";
+  const hidden = location.pathname.startsWith('/admin') || location.pathname === '/messages';
   const compactLauncher =
-    ["/account", "/cart", "/checkout"].includes(location.pathname) ||
-    location.pathname.startsWith("/orders/");
-  const unread = useChatUnread(!location.pathname.startsWith("/admin"));
+    ['/account', '/cart', '/checkout'].includes(location.pathname) ||
+    location.pathname.startsWith('/orders/');
+  const unread = useChatUnread(!location.pathname.startsWith('/admin'));
   const hasUnread = !!unread.data?.data.count;
   const promptEligible =
     !open &&
@@ -867,7 +768,7 @@ export function ChatWidget() {
   }, [user?.id, location.pathname]);
   useEffect(() => {
     if (!promptEligible) {
-      setPromptPhase("hidden");
+      setPromptPhase('hidden');
       return;
     }
     let cancelled = false;
@@ -879,12 +780,12 @@ export function ChatWidget() {
       }, delayMs);
     };
     const showBurst = () => {
-      setPromptPhase("showing");
+      setPromptPhase('showing');
       schedule(7000, () => {
-        setPromptPhase("hiding");
+        setPromptPhase('hiding');
         fadeTimer = window.setTimeout(() => {
           if (cancelled) return;
-          setPromptPhase("hidden");
+          setPromptPhase('hidden');
           schedule(5000, showBurst);
         }, 320);
       });
@@ -900,38 +801,36 @@ export function ChatWidget() {
     const ask = (event: Event) => {
       const detail = (event as CustomEvent<{ productId: string }>).detail;
       setProduct(detail.productId);
-      setMode("STORE");
+      setMode('STORE');
       setOpen(true);
     };
-    window.addEventListener("chat-product", ask);
-    return () => window.removeEventListener("chat-product", ask);
+    window.addEventListener('chat-product', ask);
+    return () => window.removeEventListener('chat-product', ask);
   }, []);
   useEffect(() => {
     if (!open) return;
     panel.current?.focus();
     const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         setOpen(false);
         launcher.current?.focus();
       }
     };
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
   }, [open]);
   if (hidden || user?.mustChangePassword) return null;
   return (
     <>
-      {promptEligible && promptPhase !== "hidden" && (
-        <div
-          className={`chat-prompt-pill${promptPhase === "hiding" ? " is-hiding" : ""}`}
-        >
+      {promptEligible && promptPhase !== 'hidden' && (
+        <div className={`chat-prompt-pill${promptPhase === 'hiding' ? ' is-hiding' : ''}`}>
           <button
             type="button"
             className="chat-prompt-open"
             onClick={() => {
               setPromptDismissed(true);
               setOpen(true);
-              setMode("STORE");
+              setMode('STORE');
             }}
           >
             <MessageCircle size={14} aria-hidden="true" />
@@ -949,13 +848,11 @@ export function ChatWidget() {
       )}
       <button
         ref={launcher}
-        className={
-          "chat-launcher" + (compactLauncher ? " chat-launcher-compact" : "")
-        }
+        className={'chat-launcher' + (compactLauncher ? ' chat-launcher-compact' : '')}
         aria-label={
           open
-            ? "Đóng hỗ trợ chat"
-            : `Mở hỗ trợ chat${unread.data?.data.count ? ", có tin chưa đọc" : ""}`
+            ? 'Đóng hỗ trợ chat'
+            : `Mở hỗ trợ chat${unread.data?.data.count ? ', có tin chưa đọc' : ''}`
         }
         aria-expanded={open}
         aria-controls="support-chat"
@@ -968,7 +865,7 @@ export function ChatWidget() {
         <MessageCircle size={22} />
         <span>Chat hỗ trợ</span>
         {!!unread.data?.data.count && (
-          <b>{unread.data.data.count > 99 ? "99+" : unread.data.data.count}</b>
+          <b>{unread.data.data.count > 99 ? '99+' : unread.data.data.count}</b>
         )}
       </button>
       {open && (
@@ -983,11 +880,7 @@ export function ChatWidget() {
           <div className="chat-widget-heading">
             <strong>BerylCore / Hỗ trợ</strong>
             <Link
-              to={
-                user?.role && user.role !== "CUSTOMER"
-                  ? "/admin/chat"
-                  : "/messages"
-              }
+              to={user?.role && user.role !== 'CUSTOMER' ? '/admin/chat' : '/messages'}
               aria-label="Mở trang tin nhắn"
             >
               <ExternalLink size={17} />
@@ -1007,20 +900,20 @@ export function ChatWidget() {
             <div className="chat-choices">
               <h2>Bạn cần hỗ trợ gì?</h2>
               <p>Tư vấn thiết bị và giải đáp khi mua sắm.</p>
-              <button onClick={() => setMode("STORE")}>
+              <button onClick={() => setMode('STORE')}>
                 <Headphones />
                 <span>
                   <strong>Chat với cửa hàng</strong>
                 </span>
               </button>
-              <button onClick={() => setMode("BOT")}>
+              <button onClick={() => setMode('BOT')}>
                 <Bot />
                 <span>
                   <strong>Trợ lý tự động</strong>
                 </span>
               </button>
             </div>
-          ) : user?.role === "CUSTOMER" ? (
+          ) : user?.role === 'CUSTOMER' ? (
             <ChatWorkspace
               key={mode}
               compact
@@ -1028,7 +921,7 @@ export function ChatWidget() {
               productId={product}
               onBack={() => setMode(null)}
             />
-          ) : mode === "BOT" ? (
+          ) : mode === 'BOT' ? (
             <GuestAssistant productId={product} onBack={() => setMode(null)} />
           ) : (
             <div className="chat-welcome">
@@ -1040,15 +933,8 @@ export function ChatWidget() {
                 </Link>
               ) : (
                 <>
-                  <p>
-                    Đăng nhập để nhân viên nhận diện tài khoản và lưu lịch sử hỗ
-                    trợ.
-                  </p>
-                  <Link
-                    className="button"
-                    to="/login"
-                    state={{ from: "/messages" }}
-                  >
+                  <p>Đăng nhập để nhân viên nhận diện tài khoản và lưu lịch sử hỗ trợ.</p>
+                  <Link className="button" to="/login" state={{ from: '/messages' }}>
                     Đăng nhập để chat
                   </Link>
                 </>
@@ -1064,9 +950,8 @@ export function ChatWidget() {
 export function MessagesPage() {
   const { user, loading } = useSession();
   if (loading) return <State loading />;
-  if (!user)
-    return <Navigate to="/login" state={{ from: "/messages" }} replace />;
-  if (user.role !== "CUSTOMER") return <Navigate to="/admin/chat" replace />;
+  if (!user) return <Navigate to="/login" state={{ from: '/messages' }} replace />;
+  if (user.role !== 'CUSTOMER') return <Navigate to="/admin/chat" replace />;
   return (
     <div className="shell messages-page">
       <span className="eyebrow">BC / HỖ TRỢ</span>

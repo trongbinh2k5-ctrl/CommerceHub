@@ -1,6 +1,6 @@
-import { Schema, model, Types } from "mongoose";
+import { Schema, model, Types } from 'mongoose';
 
-import { SHIPPING_STATUSES, type ShippingStatus } from "./shipping.types";
+import { SHIPPING_STATUSES, type ShippingStatus } from './shipping.types';
 
 export interface ShippingEvent {
   fromStatus: ShippingStatus | null;
@@ -17,7 +17,7 @@ export interface ShipmentDocument {
   carrier: string;
   trackingCode: string;
   carrierFee: number;
-  provider?: 'MANUAL'|'GHN';
+  provider?: 'MANUAL' | 'GHN';
   providerStatus?: string;
   providerUpdatedAt?: Date;
 
@@ -68,7 +68,7 @@ const shippingEventSchema = new Schema<ShippingEvent>(
 
     actorId: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
 
@@ -84,14 +84,14 @@ const shipmentSchema = new Schema<ShipmentDocument>(
   {
     orderId: {
       type: Schema.Types.ObjectId,
-      ref: "Order",
+      ref: 'Order',
       required: true,
       immutable: true,
     },
 
     userId: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
       immutable: true,
     },
@@ -117,9 +117,9 @@ const shipmentSchema = new Schema<ShipmentDocument>(
       min: 0,
       default: 0,
     },
-    provider:{type:String,enum:['MANUAL','GHN'],default:'MANUAL'},
-    providerStatus:{type:String,maxlength:80},
-    providerUpdatedAt:Date,
+    provider: { type: String, enum: ['MANUAL', 'GHN'], default: 'MANUAL' },
+    providerStatus: { type: String, maxlength: 80 },
+    providerUpdatedAt: Date,
 
     shippingAddress: {
       fullName: {
@@ -152,14 +152,22 @@ const shipmentSchema = new Schema<ShipmentDocument>(
       type: String,
       enum: SHIPPING_STATUSES,
       required: true,
-      default: "READY",
+      default: 'READY',
     },
 
     deliveryAttempts: {
       type: Number,
       default: 0,
       min: 0,
-      validate:{validator:function(this:unknown,value:number){return Number.isSafeInteger(value)&&((this as Partial<ShipmentDocument>).provider==='GHN'||value<=3);},message:'Invalid delivery attempt count'},
+      validate: {
+        validator: function (this: unknown, value: number) {
+          return (
+            Number.isSafeInteger(value) &&
+            ((this as Partial<ShipmentDocument>).provider === 'GHN' || value <= 3)
+          );
+        },
+        message: 'Invalid delivery attempt count',
+      },
     },
 
     failureReason: {
@@ -173,13 +181,13 @@ const shipmentSchema = new Schema<ShipmentDocument>(
 
     createdBy: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
 
     updatedBy: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
 
@@ -190,7 +198,7 @@ const shipmentSchema = new Schema<ShipmentDocument>(
   },
   {
     timestamps: true,
-    versionKey: "__v",
+    versionKey: '__v',
   },
 );
 
@@ -213,4 +221,4 @@ shipmentSchema.index({
   createdAt: -1,
 });
 
-export const Shipment = model<ShipmentDocument>("Shipment", shipmentSchema);
+export const Shipment = model<ShipmentDocument>('Shipment', shipmentSchema);

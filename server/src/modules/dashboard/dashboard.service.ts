@@ -1,7 +1,7 @@
-import { Order, OrderStatus } from "../orders/order.model";
-import { Payment, PaymentStatus } from "../payments/payment.model";
-import { Product } from "../products/product.model";
-import { User } from "../auth/user.model";
+import { Order, OrderStatus } from '../orders/order.model';
+import { Payment, PaymentStatus } from '../payments/payment.model';
+import { Product } from '../products/product.model';
+import { User } from '../auth/user.model';
 
 export class DashboardError extends Error {
   constructor(
@@ -9,11 +9,11 @@ export class DashboardError extends Error {
     message: string,
   ) {
     super(message);
-    this.name = "DashboardError";
+    this.name = 'DashboardError';
   }
 }
 
-export type RevenuePeriod = "day" | "month";
+export type RevenuePeriod = 'day' | 'month';
 
 export interface RevenueFilter {
   from: Date;
@@ -22,49 +22,52 @@ export interface RevenueFilter {
 }
 
 export const getDashboardOverview = async () => {
-  const [
-    totalOrders,
-    totalCustomers,
-    totalProducts,
-    paidPayments,
-    revenueResult,
-  ] = await Promise.all([
-    Order.countDocuments(),
-    User.countDocuments({ role: "CUSTOMER" }),
-    Product.countDocuments(),
-    Payment.countDocuments({
-      status: PaymentStatus.PAID,
-    }),
-    Payment.aggregate<{ total: number;refunded:number }>([
-      {
-        $match: {
-          status: PaymentStatus.PAID,
+  const [totalOrders, totalCustomers, totalProducts, paidPayments, revenueResult] =
+    await Promise.all([
+      Order.countDocuments(),
+      User.countDocuments({ role: 'CUSTOMER' }),
+      Product.countDocuments(),
+      Payment.countDocuments({
+        status: PaymentStatus.PAID,
+      }),
+      Payment.aggregate<{ total: number; refunded: number }>([
+        {
+          $match: {
+            status: PaymentStatus.PAID,
+          },
         },
-      },
-      {
-        $group: {
-          _id: null,
-          total: { $sum: "$amount" },
-          refunded:{$sum:{$cond:[{$eq:['$refundStatus','COMPLETED']},{$ifNull:['$refundAmount',0]},0]}},
+        {
+          $group: {
+            _id: null,
+            total: { $sum: '$amount' },
+            refunded: {
+              $sum: {
+                $cond: [
+                  { $eq: ['$refundStatus', 'COMPLETED'] },
+                  { $ifNull: ['$refundAmount', 0] },
+                  0,
+                ],
+              },
+            },
+          },
         },
-      },
-    ]),
-  ]);
+      ]),
+    ]);
 
   return {
     totalOrders,
     totalCustomers,
     totalProducts,
     paidPayments,
-    totalRevenue: (revenueResult[0]?.total ?? 0)-(revenueResult[0]?.refunded??0),
-    grossRevenue:revenueResult[0]?.total??0,
-    refundedAmount:revenueResult[0]?.refunded??0,
-    currency: "VND",
+    totalRevenue: (revenueResult[0]?.total ?? 0) - (revenueResult[0]?.refunded ?? 0),
+    grossRevenue: revenueResult[0]?.total ?? 0,
+    refundedAmount: revenueResult[0]?.refunded ?? 0,
+    currency: 'VND',
   };
 };
 
 export const getDashboardRevenue = async (filter: RevenueFilter) => {
-  const format = filter.period === "month" ? "%Y-%m" : "%Y-%m-%d";
+  const format = filter.period === 'month' ? '%Y-%m' : '%Y-%m-%d';
 
   const result = await Payment.aggregate<{
     period: string;
@@ -85,18 +88,31 @@ export const getDashboardRevenue = async (filter: RevenueFilter) => {
         _id: {
           $dateToString: {
             format,
-            date: "$paidAt",
-            timezone: "UTC",
+            date: '$paidAt',
+            timezone: 'UTC',
           },
         },
-        revenue: { $sum: {$subtract:['$amount',{$cond:[{$eq:['$refundStatus','COMPLETED']},{$ifNull:['$refundAmount',0]},0]}]} },
+        revenue: {
+          $sum: {
+            $subtract: [
+              '$amount',
+              {
+                $cond: [
+                  { $eq: ['$refundStatus', 'COMPLETED'] },
+                  { $ifNull: ['$refundAmount', 0] },
+                  0,
+                ],
+              },
+            ],
+          },
+        },
         paymentCount: { $sum: 1 },
       },
     },
     {
       $project: {
         _id: 0,
-        period: "$_id",
+        period: '$_id',
         revenue: 1,
         paymentCount: 1,
       },
@@ -110,7 +126,7 @@ export const getDashboardRevenue = async (filter: RevenueFilter) => {
     from: filter.from.toISOString(),
     toExclusive: filter.toExclusive.toISOString(),
     period: filter.period,
-    currency: "VND",
+    currency: 'VND',
     data: result,
   };
 };
@@ -122,7 +138,7 @@ export const getDashboardOrderStats = async () => {
   }>([
     {
       $group: {
-        _id: "$status",
+        _id: '$status',
         count: { $sum: 1 },
       },
     },
@@ -156,29 +172,29 @@ export const getDashboardTopProducts = async (limit: number) => {
     {
       $match: {
         status: PaymentStatus.PAID,
-        refundStatus:{$ne:'COMPLETED'},
+        refundStatus: { $ne: 'COMPLETED' },
       },
     },
     {
       $lookup: {
         from: Order.collection.name,
-        localField: "orderId",
-        foreignField: "_id",
-        as: "order",
+        localField: 'orderId',
+        foreignField: '_id',
+        as: 'order',
       },
     },
-    { $unwind: "$order" },
-    { $unwind: "$order.items" },
+    { $unwind: '$order' },
+    { $unwind: '$order.items' },
     {
       $group: {
-        _id: "$order.items.productId",
-        name: { $last: "$order.items.name" },
-        sku: { $last: "$order.items.sku" },
+        _id: '$order.items.productId',
+        name: { $last: '$order.items.name' },
+        sku: { $last: '$order.items.sku' },
         totalQuantity: {
-          $sum: "$order.items.quantity",
+          $sum: '$order.items.quantity',
         },
         grossSales: {
-          $sum: "$order.items.subtotal",
+          $sum: '$order.items.subtotal',
         },
         orderCount: { $sum: 1 },
       },
@@ -194,7 +210,7 @@ export const getDashboardTopProducts = async (limit: number) => {
     {
       $project: {
         _id: 0,
-        productId: { $toString: "$_id" },
+        productId: { $toString: '$_id' },
         name: 1,
         sku: 1,
         totalQuantity: 1,
@@ -205,15 +221,12 @@ export const getDashboardTopProducts = async (limit: number) => {
   ]);
 };
 
-export const getDashboardLowStock = async (
-  threshold: number,
-  limit: number,
-) => {
+export const getDashboardLowStock = async (threshold: number, limit: number) => {
   const products = await Product.find({
     isActive: true,
     stock: { $lte: threshold },
   })
-    .select("name sku price stock")
+    .select('name sku price stock')
     .sort({ stock: 1, _id: 1 })
     .limit(limit)
     .lean();

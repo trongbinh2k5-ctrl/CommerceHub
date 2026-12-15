@@ -1,5 +1,5 @@
-import { Request, Response, NextFunction } from "express";
-import mongoose from "mongoose";
+import { Request, Response, NextFunction } from 'express';
+import mongoose from 'mongoose';
 import {
   AddressError,
   AddressInput,
@@ -9,19 +9,13 @@ import {
   updateAddress,
   setDefaultAddress,
   deleteAddress,
-} from "./address.service";
+} from './address.service';
 
 type AddressField = keyof AddressInput;
 
-const requiredFields: AddressField[] = [
-  "fullName",
-  "phone",
-  "province",
-  "ward",
-  "detail",
-];
+const requiredFields: AddressField[] = ['fullName', 'phone', 'province', 'ward', 'detail'];
 
-const allowedFields: AddressField[] = [...requiredFields, "label"];
+const allowedFields: AddressField[] = [...requiredFields, 'label'];
 
 const maxLengths: Record<AddressField, number> = {
   fullName: 100,
@@ -33,19 +27,19 @@ const maxLengths: Record<AddressField, number> = {
 };
 
 function validateInput(body: unknown, partial = false): AddressUpdate {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    throw new AddressError(400, "Invalid request body");
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new AddressError(400, 'Invalid request body');
   }
 
   const data = body as Record<string, unknown>;
   const keys = Object.keys(data);
 
   if (keys.length === 0) {
-    throw new AddressError(400, "Request body is empty");
+    throw new AddressError(400, 'Request body is empty');
   }
 
   if (keys.some((key) => !allowedFields.includes(key as AddressField))) {
-    throw new AddressError(400, "Unknown address field");
+    throw new AddressError(400, 'Unknown address field');
   }
 
   const result: AddressUpdate = {};
@@ -61,7 +55,7 @@ function validateInput(body: unknown, partial = false): AddressUpdate {
       continue;
     }
 
-    if (typeof value !== "string" || value.trim().length > maxLengths[field]) {
+    if (typeof value !== 'string' || value.trim().length > maxLengths[field]) {
       throw new AddressError(400, `Invalid ${field}`);
     }
 
@@ -71,8 +65,8 @@ function validateInput(body: unknown, partial = false): AddressUpdate {
       throw new AddressError(400, `${field} cannot be empty`);
     }
 
-    if (field === "phone" && !/^0[0-9]{9}$/.test(normalized)) {
-      throw new AddressError(400, "Invalid phone number");
+    if (field === 'phone' && !/^0[0-9]{9}$/.test(normalized)) {
+      throw new AddressError(400, 'Invalid phone number');
     }
 
     result[field] = normalized;
@@ -84,8 +78,8 @@ function validateInput(body: unknown, partial = false): AddressUpdate {
 function getAddressId(req: Request): string {
   const id = req.params.id;
 
-  if (typeof id !== "string" || !mongoose.isValidObjectId(id)) {
-    throw new AddressError(400, "Invalid address ID");
+  if (typeof id !== 'string' || !mongoose.isValidObjectId(id)) {
+    throw new AddressError(400, 'Invalid address ID');
   }
 
   return id;
@@ -103,11 +97,7 @@ function handleError(error: unknown, res: Response, next: NextFunction) {
   next(error);
 }
 
-export async function getMyAddresses(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
+export async function getMyAddresses(req: Request, res: Response, next: NextFunction) {
   try {
     const data = await listAddresses(req.user!.userId);
 
@@ -117,11 +107,7 @@ export async function getMyAddresses(
   }
 }
 
-export async function addAddress(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
+export async function addAddress(req: Request, res: Response, next: NextFunction) {
   try {
     const input = validateInput(req.body) as AddressInput;
 
@@ -133,11 +119,7 @@ export async function addAddress(
   }
 }
 
-export async function editAddress(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
+export async function editAddress(req: Request, res: Response, next: NextFunction) {
   try {
     const id = getAddressId(req);
     const input = validateInput(req.body, true);
@@ -150,11 +132,7 @@ export async function editAddress(
   }
 }
 
-export async function makeDefaultAddress(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
+export async function makeDefaultAddress(req: Request, res: Response, next: NextFunction) {
   try {
     const id = getAddressId(req);
 
@@ -166,11 +144,7 @@ export async function makeDefaultAddress(
   }
 }
 
-export async function removeAddress(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
+export async function removeAddress(req: Request, res: Response, next: NextFunction) {
   try {
     const id = getAddressId(req);
 

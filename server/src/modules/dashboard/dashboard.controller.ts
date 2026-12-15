@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction } from 'express';
 
 import {
   DashboardError,
@@ -8,45 +8,34 @@ import {
   getDashboardTopProducts,
   getDashboardLowStock,
   RevenuePeriod,
-} from "./dashboard.service";
+} from './dashboard.service';
 
-const parseInteger = (
-  value: unknown,
-  defaultValue: number,
-  min: number,
-  max: number,
-): number => {
+const parseInteger = (value: unknown, defaultValue: number, min: number, max: number): number => {
   if (value === undefined) {
     return defaultValue;
   }
 
-  if (typeof value !== "string" || !/^\d+$/.test(value)) {
-    throw new DashboardError(400, "Query parameter must be an integer");
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) {
+    throw new DashboardError(400, 'Query parameter must be an integer');
   }
 
   const parsed = Number(value);
 
   if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) {
-    throw new DashboardError(
-      400,
-      `Query parameter must be between ${min} and ${max}`,
-    );
+    throw new DashboardError(400, `Query parameter must be between ${min} and ${max}`);
   }
 
   return parsed;
 };
 
 const parseDate = (value: unknown, name: string): Date => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new DashboardError(400, `${name} must use YYYY-MM-DD`);
   }
 
   const date = new Date(`${value}T00:00:00.000Z`);
 
-  if (
-    Number.isNaN(date.getTime()) ||
-    date.toISOString().slice(0, 10) !== value
-  ) {
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
     throw new DashboardError(400, `Invalid ${name} date`);
   }
 
@@ -60,10 +49,10 @@ const addUtcDays = (date: Date, days: number): Date => {
 };
 
 const parseRevenueFilter = (req: Request) => {
-  const period = req.query.period ?? "day";
+  const period = req.query.period ?? 'day';
 
-  if (period !== "day" && period !== "month") {
-    throw new DashboardError(400, "period must be day or month");
+  if (period !== 'day' && period !== 'month') {
+    throw new DashboardError(400, 'period must be day or month');
   }
 
   const today = new Date();
@@ -73,16 +62,12 @@ const parseRevenueFilter = (req: Request) => {
 
   const defaultFrom = addUtcDays(todayUtc, -29);
 
-  const from =
-    req.query.from === undefined
-      ? defaultFrom
-      : parseDate(req.query.from, "from");
+  const from = req.query.from === undefined ? defaultFrom : parseDate(req.query.from, 'from');
 
-  const to =
-    req.query.to === undefined ? todayUtc : parseDate(req.query.to, "to");
+  const to = req.query.to === undefined ? todayUtc : parseDate(req.query.to, 'to');
 
   if (from.getTime() > to.getTime()) {
-    throw new DashboardError(400, "from must not be after to");
+    throw new DashboardError(400, 'from must not be after to');
   }
 
   const toExclusive = addUtcDays(to, 1);
@@ -90,7 +75,7 @@ const parseRevenueFilter = (req: Request) => {
   const days = (toExclusive.getTime() - from.getTime()) / 86400000;
 
   if (days > 366) {
-    throw new DashboardError(400, "Date range must not exceed 366 days");
+    throw new DashboardError(400, 'Date range must not exceed 366 days');
   }
 
   return {

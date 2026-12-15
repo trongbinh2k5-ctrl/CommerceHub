@@ -13,11 +13,15 @@ async function openBanner(page: Page) {
   await expect(page.getByText(/giảm chuyển động/i)).toHaveCount(0);
   await expect(page.getByRole('button', { name: /giảm chuyển động/i })).toHaveCount(0);
   await expect(banner.locator('.banner-pause')).toHaveCount(0);
-  await expect(banner.getByRole('button', { name: /tạm dừng banner|tiếp tục banner/i })).toHaveCount(0);
+  await expect(
+    banner.getByRole('button', { name: /tạm dừng banner|tiếp tục banner/i }),
+  ).toHaveCount(0);
   return banner;
 }
 
-test('banner autoplays while hovered and manual selection resets the interval without stopping rotation', async ({ page }) => {
+test('banner autoplays while hovered and manual selection resets the interval without stopping rotation', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
@@ -28,12 +32,18 @@ test('banner autoplays while hovered and manual selection resets the interval wi
   await expect(banner).toHaveAttribute('data-motion', 'running');
   await page.clock.fastForward(4600);
   await expect(activeSlide(page)).not.toHaveAttribute('href', first!);
-  await expect(banner.locator('.spotlight-name')).toHaveAttribute('href', (await activeSlide(page).getAttribute('href'))!);
+  await expect(banner.locator('.spotlight-name')).toHaveAttribute(
+    'href',
+    (await activeSlide(page).getAttribute('href'))!,
+  );
 
   // Selection late in an interval must grant a fresh 4.5 seconds to the selected item.
   await page.clock.fastForward(3000);
   await banner.locator('.banner-pagination button').nth(3).click();
-  await expect(banner.locator('.banner-pagination button').nth(3)).toHaveAttribute('aria-current', 'true');
+  await expect(banner.locator('.banner-pagination button').nth(3)).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
   await expect(banner).toHaveAttribute('data-motion', 'running');
   const selected = await activeSlide(page).getAttribute('href');
   await page.clock.fastForward(3000);
@@ -58,7 +68,9 @@ test('banner autoplays while hovered and manual selection resets the interval wi
   await expect(activeSlide(page)).not.toHaveAttribute('href', previous!);
 });
 
-test('keyboard focus on links and scrolling away suspend autoplay temporarily', async ({ page }) => {
+test('keyboard focus on links and scrolling away suspend autoplay temporarily', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
@@ -73,7 +85,9 @@ test('keyboard focus on links and scrolling away suspend autoplay temporarily', 
   await page.clock.fastForward(4600);
   await expect(activeSlide(page)).not.toHaveAttribute('href', focused!);
 
-  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+  );
   await expect(banner).toHaveAttribute('data-motion', 'paused');
   const offscreen = await activeSlide(page).getAttribute('href');
   await page.clock.fastForward(9000);
@@ -84,12 +98,16 @@ test('keyboard focus on links and scrolling away suspend autoplay temporarily', 
   await expect(activeSlide(page)).not.toHaveAttribute('href', offscreen!);
 });
 
-test('reduced motion keeps automatic image changes, with static transforms and no disabled status control', async ({ page }) => {
+test('reduced motion keeps automatic image changes, with static transforms and no disabled status control', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install();
   const banner = await openBanner(page);
-  await expect(banner.getByRole('button', { name: /tạm dừng banner|tiếp tục banner/i })).toHaveCount(0);
+  await expect(
+    banner.getByRole('button', { name: /tạm dừng banner|tiếp tục banner/i }),
+  ).toHaveCount(0);
   await expect(activeSlide(page)).toHaveCSS('transform', 'none');
   await expect(activeSlide(page).locator('.product-image')).toHaveCSS('animation-name', 'none');
   const first = await activeSlide(page).getAttribute('href');
@@ -103,21 +121,37 @@ test('reduced motion keeps automatic image changes, with static transforms and n
   await expect(page.getByText(/giảm chuyển động/i)).toHaveCount(0);
 });
 
-test('banner controls and long device titles fit phone, tablet and desktop widths', async ({ page }) => {
+test('banner controls and long device titles fit phone, tablet and desktop widths', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await mkdir('qa/banner', { recursive: true });
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     const banner = await openBanner(page);
     await banner.locator('.banner-pagination button').nth(2).click();
-    await expect(banner.locator('.banner-pagination button').nth(2)).toHaveAttribute('aria-current', 'true');
+    await expect(banner.locator('.banner-pagination button').nth(2)).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
     await expect(banner).toHaveAttribute('data-motion', 'running');
-    await expect.poll(() => activeSlide(page).locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(() =>
+        activeSlide(page)
+          .locator('img')
+          .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+      )
+      .toBe(true);
     await page.evaluate(() => document.fonts.ready);
-    const frame = await page.locator('.home-showcase').evaluate(element => {
+    const frame = await page.locator('.home-showcase').evaluate((element) => {
       const bounds = element.getBoundingClientRect();
       const style = getComputedStyle(element);
-      return { left: bounds.left, right: bounds.right, radius: Number.parseFloat(style.borderTopLeftRadius), overflow: style.overflow };
+      return {
+        left: bounds.left,
+        right: bounds.right,
+        radius: Number.parseFloat(style.borderTopLeftRadius),
+        overflow: style.overflow,
+      };
     });
     expect(frame.left).toBeGreaterThan(0);
     expect(frame.right).toBeLessThan(width);
@@ -129,8 +163,13 @@ test('banner controls and long device titles fit phone, tablet and desktop width
   }
 });
 
-test('empty catalog retains one labelled introductory image without carousel controls', async ({ page }) => {
-  await page.route(url => url.pathname === '/api/products' && url.searchParams.get('limit') === '24', route => route.fulfill({ json: { data: [] } }));
+test('empty catalog retains one labelled introductory image without carousel controls', async ({
+  page,
+}) => {
+  await page.route(
+    (url) => url.pathname === '/api/products' && url.searchParams.get('limit') === '24',
+    (route) => route.fulfill({ json: { data: [] } }),
+  );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const banner = bannerFor(page);

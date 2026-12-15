@@ -1,18 +1,18 @@
-import { Router } from "express";
+import { Router } from 'express';
 
-import { authenticate } from "../../middlewares/auth.middleware";
+import { authenticate } from '../../middlewares/auth.middleware';
 
-import { authorize } from "../../middlewares/authorize.middleware";
+import { authorize } from '../../middlewares/authorize.middleware';
 
-import { listMyShipments, detailMyShipment } from "./shipping.controller";
+import { listMyShipments, detailMyShipment } from './shipping.controller';
 
 const router = Router();
 
 router.use(authenticate);
-router.use(authorize("CUSTOMER"));
+router.use(authorize('CUSTOMER'));
 
-router.get("/me", listMyShipments);
+router.get('/me', listMyShipments);
 
-router.get("/me/orders/:orderId", detailMyShipment);
+router.get('/me/orders/:orderId', detailMyShipment);
 
 export default router;

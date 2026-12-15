@@ -1,5 +1,5 @@
-import bcrypt from "bcryptjs";
-import { User } from "./user.model";
+import bcrypt from 'bcryptjs';
+import { User } from './user.model';
 
 type RegisterData = {
   fullName: string;
@@ -13,7 +13,7 @@ export const registerUser = async (data: RegisterData) => {
   const existingUser = await User.findOne({ email });
 
   if (existingUser) {
-    throw new Error("EMAIL_ALREADY_EXISTS");
+    throw new Error('EMAIL_ALREADY_EXISTS');
   }
 
   const passwordHash = await bcrypt.hash(data.password, 12);
@@ -22,7 +22,7 @@ export const registerUser = async (data: RegisterData) => {
     fullName: data.fullName.trim(),
     email,
     passwordHash,
-    role: "CUSTOMER",
+    role: 'CUSTOMER',
   });
 
   return {
@@ -44,19 +44,16 @@ export const loginUser = async (data: LoginData) => {
   const user = await User.findOne({
     email,
     isActive: true,
-  }).select("+passwordHash");
+  }).select('+passwordHash');
 
   if (!user) {
-    throw new Error("INVALID_CREDENTIALS");
+    throw new Error('INVALID_CREDENTIALS');
   }
 
-  const isPasswordValid = await bcrypt.compare(
-    data.password,
-    user.passwordHash,
-  );
+  const isPasswordValid = await bcrypt.compare(data.password, user.passwordHash);
 
   if (!isPasswordValid) {
-    throw new Error("INVALID_CREDENTIALS");
+    throw new Error('INVALID_CREDENTIALS');
   }
 
   return {

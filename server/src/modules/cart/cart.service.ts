@@ -1,23 +1,20 @@
-import { isValidObjectId, Types } from "mongoose";
-import { Cart } from "./cart.model";
-import { Product } from "../products/product.model";
-import { Category } from "../categories/category.model";
+import { isValidObjectId, Types } from 'mongoose';
+import { Cart } from './cart.model';
+import { Product } from '../products/product.model';
+import { Category } from '../categories/category.model';
 
 type CartResult =
-  | { status: "SUCCESS" }
-  | { status: "NOT_FOUND" }
-  | { status: "UNAVAILABLE" }
-  | { status: "INSUFFICIENT_STOCK" }
-  | { status: "LIMIT_EXCEEDED" };
+  | { status: 'SUCCESS' }
+  | { status: 'NOT_FOUND' }
+  | { status: 'UNAVAILABLE' }
+  | { status: 'INSUFFICIENT_STOCK' }
+  | { status: 'LIMIT_EXCEEDED' };
 
 export const isValidCartProductId = (id: unknown): id is string =>
-  typeof id === "string" && isValidObjectId(id);
+  typeof id === 'string' && isValidObjectId(id);
 
 export const isValidQuantity = (value: unknown): value is number =>
-  typeof value === "number" &&
-  Number.isSafeInteger(value) &&
-  value >= 1 &&
-  value <= 99;
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 && value <= 99;
 
 const findAvailableProduct = async (productId: string) => {
   const product = await Product.findOne({
@@ -58,9 +55,7 @@ export const getCart = async (userId: string) => {
     _id: { $in: productIds },
   });
 
-  const productMap = new Map(
-    products.map((product) => [product._id.toString(), product]),
-  );
+  const productMap = new Map(products.map((product) => [product._id.toString(), product]));
 
   const categoryIds = products
     .filter((product) => product.categoryId)
@@ -69,11 +64,9 @@ export const getCart = async (userId: string) => {
   const activeCategories = await Category.find({
     _id: { $in: categoryIds },
     isActive: true,
-  }).select("_id");
+  }).select('_id');
 
-  const activeCategoryIds = new Set(
-    activeCategories.map((category) => category._id.toString()),
-  );
+  const activeCategoryIds = new Set(activeCategories.map((category) => category._id.toString()));
 
   let totalQuantity = 0;
   let totalAmount = 0;
@@ -84,15 +77,14 @@ export const getCart = async (userId: string) => {
 
     const purchasable = Boolean(
       product?.isActive &&
-      (!product.categoryId ||
-        activeCategoryIds.has(product.categoryId.toString())),
+      (!product.categoryId || activeCategoryIds.has(product.categoryId.toString())),
     );
     const stock = product?.stock ?? 0;
     const available = purchasable && stock >= item.quantity;
     const unavailableReason = !purchasable
-      ? "UNAVAILABLE"
+      ? 'UNAVAILABLE'
       : !available
-        ? "INSUFFICIENT_STOCK"
+        ? 'INSUFFICIENT_STOCK'
         : null;
 
     if (!available) {
@@ -137,7 +129,7 @@ export const addCartItem = async (
   const product = await findAvailableProduct(productId);
 
   if (!product) {
-    return { status: "UNAVAILABLE" };
+    return { status: 'UNAVAILABLE' };
   }
 
   let cart = await Cart.findOne({ userId });
@@ -149,23 +141,21 @@ export const addCartItem = async (
     });
   }
 
-  const existingItem = cart.items.find(
-    (item) => item.productId.equals(productId),
-  );
+  const existingItem = cart.items.find((item) => item.productId.equals(productId));
 
   if (existingItem) {
     if (existingItem.quantity + quantity > 99) {
-      return { status: "LIMIT_EXCEEDED" };
+      return { status: 'LIMIT_EXCEEDED' };
     }
 
     if (existingItem.quantity + quantity > product.stock) {
-      return { status: "INSUFFICIENT_STOCK" };
+      return { status: 'INSUFFICIENT_STOCK' };
     }
 
     existingItem.quantity += quantity;
   } else {
     if (quantity > product.stock) {
-      return { status: "INSUFFICIENT_STOCK" };
+      return { status: 'INSUFFICIENT_STOCK' };
     }
     cart.items.push({
       productId: new Types.ObjectId(productId),
@@ -175,7 +165,7 @@ export const addCartItem = async (
 
   await cart.save();
 
-  return { status: "SUCCESS" };
+  return { status: 'SUCCESS' };
 };
 
 export const updateCartItem = async (
@@ -185,44 +175,37 @@ export const updateCartItem = async (
 ): Promise<CartResult> => {
   const cart = await Cart.findOne({ userId });
 
-  if (!cart) return { status: "NOT_FOUND" };
+  if (!cart) return { status: 'NOT_FOUND' };
 
-  const item = cart.items.find(
-    (entry) => entry.productId.equals(productId),
-  );
+  const item = cart.items.find((entry) => entry.productId.equals(productId));
 
-  if (!item) return { status: "NOT_FOUND" };
+  if (!item) return { status: 'NOT_FOUND' };
 
   const product = await findAvailableProduct(productId);
 
-  if (!product) return { status: "UNAVAILABLE" };
+  if (!product) return { status: 'UNAVAILABLE' };
 
-  if (quantity > product.stock) return { status: "INSUFFICIENT_STOCK" };
+  if (quantity > product.stock) return { status: 'INSUFFICIENT_STOCK' };
 
   item.quantity = quantity;
   await cart.save();
 
-  return { status: "SUCCESS" };
+  return { status: 'SUCCESS' };
 };
 
-export const removeCartItem = async (
-  userId: string,
-  productId: string,
-): Promise<CartResult> => {
+export const removeCartItem = async (userId: string, productId: string): Promise<CartResult> => {
   const cart = await Cart.findOne({ userId });
 
-  if (!cart) return { status: "NOT_FOUND" };
+  if (!cart) return { status: 'NOT_FOUND' };
 
-  const index = cart.items.findIndex(
-    (item) => item.productId.equals(productId),
-  );
+  const index = cart.items.findIndex((item) => item.productId.equals(productId));
 
-  if (index === -1) return { status: "NOT_FOUND" };
+  if (index === -1) return { status: 'NOT_FOUND' };
 
   cart.items.splice(index, 1);
   await cart.save();
 
-  return { status: "SUCCESS" };
+  return { status: 'SUCCESS' };
 };
 
 export const clearCart = async (userId: string): Promise<void> => {

@@ -1,8 +1,8 @@
-import "dotenv/config";
+import 'dotenv/config';
 import { startSepaySync } from './modules/payments/sepay-sync';
-import {createApp} from "./app";
-import {applyHostedDefaults} from './config/hosted-environment';
-import { connectDatabase } from "./config/database";
+import { createApp } from './app';
+import { applyHostedDefaults } from './config/hosted-environment';
+import { connectDatabase } from './config/database';
 
 const PORT = Number(process.env.PORT) || 5000;
 
@@ -10,11 +10,11 @@ const startServer = async () => {
   try {
     applyHostedDefaults();
     const secret = process.env.JWT_ACCESS_SECRET;
-    if (!secret || Buffer.byteLength(secret, "utf8") < 32) {
-      throw new Error("JWT_ACCESS_SECRET must contain at least 32 bytes");
+    if (!secret || Buffer.byteLength(secret, 'utf8') < 32) {
+      throw new Error('JWT_ACCESS_SECRET must contain at least 32 bytes');
     }
-    if (process.env.NODE_ENV === "production" && !process.env.CORS_ORIGINS?.trim()) {
-      throw new Error("CORS_ORIGINS must be configured in production");
+    if (process.env.NODE_ENV === 'production' && !process.env.CORS_ORIGINS?.trim()) {
+      throw new Error('CORS_ORIGINS must be configured in production');
     }
     await connectDatabase();
     startSepaySync();
@@ -25,7 +25,7 @@ const startServer = async () => {
     server.requestTimeout = 30_000;
     server.headersTimeout = 15_000;
   } catch (error) {
-    console.error("Failed to start server:", error);
+    console.error('Failed to start server:', error);
     process.exit(1);
   }
 };

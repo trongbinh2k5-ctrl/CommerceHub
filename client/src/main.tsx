@@ -16,5 +16,15 @@ import './chat.css';
 import './account-actions.css';
 import './ux-enhancements.css';
 import './motion-effects.css';
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30000, refetchOnWindowFocus: false } } });
-createRoot(document.getElementById('root')!).render(<BrowserRouter><QueryClientProvider client={queryClient}><SessionProvider><App/></SessionProvider></QueryClientProvider></BrowserRouter>);
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false, staleTime: 30000, refetchOnWindowFocus: false } },
+});
+createRoot(document.getElementById('root')!).render(
+  <BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <App />
+      </SessionProvider>
+    </QueryClientProvider>
+  </BrowserRouter>,
+);

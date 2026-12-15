@@ -1,23 +1,16 @@
-import "dotenv/config";
-import mongoose from "mongoose";
+import 'dotenv/config';
+import mongoose from 'mongoose';
 
-import { connectDatabase } from "../config/database";
+import { connectDatabase } from '../config/database';
 
-import {
-  Order,
-  OrderStatus,
-  PaymentMethod,
-} from "../modules/orders/order.model";
+import { Order, OrderStatus, PaymentMethod } from '../modules/orders/order.model';
 
-import { Payment, PaymentStatus } from "../modules/payments/payment.model";
+import { Payment, PaymentStatus } from '../modules/payments/payment.model';
 
-const apply = process.argv.includes("--apply");
+const apply = process.argv.includes('--apply');
 
 const isDuplicateKeyError = (error: unknown): boolean =>
-  typeof error === "object" &&
-  error !== null &&
-  "code" in error &&
-  error.code === 11000;
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
 
 const main = async () => {
   await connectDatabase();
@@ -32,7 +25,7 @@ const main = async () => {
     deliveredPendingReview: 0,
   };
 
-  console.log(apply ? "MODE: APPLY" : "MODE: DRY RUN");
+  console.log(apply ? 'MODE: APPLY' : 'MODE: DRY RUN');
 
   if (apply) {
     // Ensure the unique payment index exists
@@ -77,9 +70,7 @@ const main = async () => {
       }
 
       const status =
-        order.status === OrderStatus.CANCELLED
-          ? PaymentStatus.CANCELLED
-          : PaymentStatus.PENDING;
+        order.status === OrderStatus.CANCELLED ? PaymentStatus.CANCELLED : PaymentStatus.PENDING;
 
       if (order.status === OrderStatus.DELIVERED) {
         stats.deliveredPendingReview++;
@@ -87,9 +78,7 @@ const main = async () => {
 
       if (!apply) {
         stats.wouldCreate++;
-        console.log(
-          `WOULD CREATE payment for order=${order._id}, status=${status}`,
-        );
+        console.log(`WOULD CREATE payment for order=${order._id}, status=${status}`);
         continue;
       }
 
@@ -131,7 +120,7 @@ const main = async () => {
     }
   }
 
-  console.log("\nMigration summary:");
+  console.log('\nMigration summary:');
   console.table(stats);
 
   if (stats.errors > 0 || stats.invalid > 0) {
@@ -140,14 +129,14 @@ const main = async () => {
 
   if (stats.deliveredPendingReview > 0) {
     console.warn(
-      "Delivered legacy orders require manual COD reconciliation. They were not automatically marked PAID.",
+      'Delivered legacy orders require manual COD reconciliation. They were not automatically marked PAID.',
     );
   }
 };
 
 main()
   .catch((error) => {
-    console.error("Migration failed:", error);
+    console.error('Migration failed:', error);
     process.exitCode = 1;
   })
   .finally(async () => {

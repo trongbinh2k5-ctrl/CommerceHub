@@ -1,5 +1,5 @@
-import { Schema, model } from "mongoose";
-import { isValidProductImage } from "./product-image";
+import { Schema, model } from 'mongoose';
+import { isValidProductImage } from './product-image';
 
 const productSchema = new Schema(
   {
@@ -29,16 +29,16 @@ const productSchema = new Schema(
       min: 0,
       validate: {
         validator: Number.isSafeInteger,
-        message: "Stock must be a safe integer",
+        message: 'Stock must be a safe integer',
       },
     },
 
     description: {
       type: String,
-      default: "",
+      default: '',
     },
 
-    imageUrl: { type: String, default: "", validate: isValidProductImage },
+    imageUrl: { type: String, default: '', validate: isValidProductImage },
     brand: { type: String, default: '', maxlength: 160 },
     modelName: { type: String, default: '', maxlength: 160 },
     condition: { type: String, default: '', maxlength: 160 },
@@ -47,12 +47,31 @@ const productSchema = new Schema(
     bundle: { type: String, default: '', maxlength: 2000 },
     variantGroup: { type: String, default: '', maxlength: 160, index: true },
     variantLabel: { type: String, default: '', maxlength: 160 },
-    gallery: { type: [String], default: [], validate: { validator: (items: string[]) => items.length <= 12 && items.every(v => v !== '' && isValidProductImage(v)), message: 'Invalid product gallery' } },
-    specifications: { type: [new Schema({ label: { type: String, required: true, maxlength: 100 }, value: { type: String, required: true, maxlength: 500 } }, { _id: false })], default: [] },
+    gallery: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: (items: string[]) =>
+          items.length <= 12 && items.every((v) => v !== '' && isValidProductImage(v)),
+        message: 'Invalid product gallery',
+      },
+    },
+    specifications: {
+      type: [
+        new Schema(
+          {
+            label: { type: String, required: true, maxlength: 100 },
+            value: { type: String, required: true, maxlength: 500 },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
 
     categoryId: {
       type: Schema.Types.ObjectId,
-      ref: "Category",
+      ref: 'Category',
       default: null,
     },
 
@@ -66,4 +85,4 @@ const productSchema = new Schema(
   },
 );
 
-export const Product = model("Product", productSchema);
+export const Product = model('Product', productSchema);

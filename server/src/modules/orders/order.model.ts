@@ -1,25 +1,25 @@
-import { Schema, model } from "mongoose";
+import { Schema, model } from 'mongoose';
 
 export enum OrderStatus {
-  PENDING = "PENDING",
-  CONFIRMED = "CONFIRMED",
-  SHIPPING = "SHIPPING",
-  DELIVERED = "DELIVERED",
-  CANCELLED = "CANCELLED",
-  RETURNED = "RETURNED",
+  PENDING = 'PENDING',
+  CONFIRMED = 'CONFIRMED',
+  SHIPPING = 'SHIPPING',
+  DELIVERED = 'DELIVERED',
+  CANCELLED = 'CANCELLED',
+  RETURNED = 'RETURNED',
 }
 
 export enum PaymentMethod {
-  COD = "COD",
-  VNPAY = "VNPAY",
-  SEPAY = "SEPAY",
+  COD = 'COD',
+  VNPAY = 'VNPAY',
+  SEPAY = 'SEPAY',
 }
 
 const orderItemSchema = new Schema(
   {
     productId: {
       type: Schema.Types.ObjectId,
-      ref: "Product",
+      ref: 'Product',
       required: true,
     },
     name: {
@@ -67,7 +67,7 @@ const orderSchema = new Schema(
   {
     userId: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
       index: true,
     },
@@ -75,16 +75,15 @@ const orderSchema = new Schema(
       type: [orderItemSchema],
       required: true,
       validate: {
-        validator: (items: unknown[]) =>
-          Array.isArray(items) && items.length > 0,
-        message: "Order must have at least one item",
+        validator: (items: unknown[]) => Array.isArray(items) && items.length > 0,
+        message: 'Order must have at least one item',
       },
     },
     shippingAddress: {
       type: shippingAddressSchema,
       required: true,
     },
-    couponId: { type: Schema.Types.ObjectId, ref: "Coupon" },
+    couponId: { type: Schema.Types.ObjectId, ref: 'Coupon' },
     couponCode: String,
     subtotal: { type: Number, min: 0 },
     discountAmount: { type: Number, default: 0, min: 0 },
@@ -95,7 +94,7 @@ const orderSchema = new Schema(
       min: 0,
       validate: {
         validator: (value: number) => Number.isSafeInteger(value),
-        message: "Order total must be a safe integer",
+        message: 'Order total must be a safe integer',
       },
     },
     paymentMethod: {
@@ -138,9 +137,9 @@ orderSchema.index(
   {
     unique: true,
     partialFilterExpression: {
-      checkoutKey: { $type: "string" },
+      checkoutKey: { $type: 'string' },
     },
   },
 );
 
-export const Order = model("Order", orderSchema);
+export const Order = model('Order', orderSchema);

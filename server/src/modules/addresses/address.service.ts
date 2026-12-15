@@ -1,6 +1,6 @@
-import mongoose, { ClientSession } from "mongoose";
-import { Address } from "./address.model";
-import { User } from "../auth/user.model";
+import mongoose, { ClientSession } from 'mongoose';
+import { Address } from './address.model';
+import { User } from '../auth/user.model';
 import { validateDeliveryAddress } from './address-catalog';
 
 export class AddressError extends Error {
@@ -9,7 +9,7 @@ export class AddressError extends Error {
     message: string,
   ) {
     super(message);
-    this.name = "AddressError";
+    this.name = 'AddressError';
   }
 }
 
@@ -37,7 +37,7 @@ const isConflict = (error: unknown) => {
   return (
     mongoError.code === 11000 ||
     mongoError.code === 112 ||
-    mongoError.hasErrorLabel?.("TransientTransactionError") === true
+    mongoError.hasErrorLabel?.('TransientTransactionError') === true
   );
 };
 
@@ -50,7 +50,7 @@ async function lockUser(userId: string, session: ClientSession) {
   );
 
   if (!user) {
-    throw new AddressError(401, "Account is unavailable");
+    throw new AddressError(401, 'Account is unavailable');
   }
 }
 
@@ -72,7 +72,7 @@ async function executeWrite<T>(
       });
 
       if (!completed) {
-        throw new Error("Address transaction did not complete");
+        throw new Error('Address transaction did not complete');
       }
 
       return result as T;
@@ -80,7 +80,7 @@ async function executeWrite<T>(
       if (isConflict(error)) {
         if (attempt < 2) continue;
 
-        throw new AddressError(409, "Concurrent address update. Please retry.");
+        throw new AddressError(409, 'Concurrent address update. Please retry.');
       }
 
       throw error;
@@ -89,7 +89,7 @@ async function executeWrite<T>(
     }
   }
 
-  throw new AddressError(409, "Address update conflict");
+  throw new AddressError(409, 'Address update conflict');
 }
 
 export async function listAddresses(userId: string) {
@@ -97,14 +97,14 @@ export async function listAddresses(userId: string) {
 }
 
 export async function createAddress(userId: string, input: AddressInput) {
-  Object.assign(input,validateDeliveryAddress(input));
+  Object.assign(input, validateDeliveryAddress(input));
   return executeWrite(userId, async (session) => {
     const count = await Address.countDocuments({
       userId,
     }).session(session);
 
     if (count >= MAX_ADDRESSES) {
-      throw new AddressError(400, "Maximum 10 addresses allowed");
+      throw new AddressError(400, 'Maximum 10 addresses allowed');
     }
 
     const [address] = await Address.create(
@@ -122,15 +122,11 @@ export async function createAddress(userId: string, input: AddressInput) {
   });
 }
 
-export async function updateAddress(
-  userId: string,
-  addressId: string,
-  input: AddressUpdate,
-) {
+export async function updateAddress(userId: string, addressId: string, input: AddressUpdate) {
   return executeWrite(userId, async (session) => {
-    const existing=await Address.findOne({_id:addressId,userId}).session(session);
-    if(!existing)throw new AddressError(404,'Không tìm thấy địa chỉ.');
-    Object.assign(input,validateDeliveryAddress({...existing.toObject(),...input}));
+    const existing = await Address.findOne({ _id: addressId, userId }).session(session);
+    if (!existing) throw new AddressError(404, 'Không tìm thấy địa chỉ.');
+    Object.assign(input, validateDeliveryAddress({ ...existing.toObject(), ...input }));
     const address = await Address.findOneAndUpdate(
       { _id: addressId, userId },
       { $set: input },
@@ -142,7 +138,7 @@ export async function updateAddress(
     );
 
     if (!address) {
-      throw new AddressError(404, "Address not found");
+      throw new AddressError(404, 'Address not found');
     }
 
     return address;
@@ -157,7 +153,7 @@ export async function setDefaultAddress(userId: string, addressId: string) {
     }).session(session);
 
     if (!address) {
-      throw new AddressError(404, "Address not found");
+      throw new AddressError(404, 'Address not found');
     }
 
     if (address.isDefault) return address;
@@ -183,7 +179,7 @@ export async function deleteAddress(userId: string, addressId: string) {
     }).session(session);
 
     if (!address) {
-      throw new AddressError(404, "Address not found");
+      throw new AddressError(404, 'Address not found');
     }
 
     await Address.deleteOne({ _id: addressId, userId }, { session });
@@ -201,6 +197,6 @@ export async function deleteAddress(userId: string, addressId: string) {
       }
     }
 
-    return { message: "Address deleted successfully" };
+    return { message: 'Address deleted successfully' };
   });
 }

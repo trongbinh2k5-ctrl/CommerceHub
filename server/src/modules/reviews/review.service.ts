@@ -1,13 +1,13 @@
-import { Types } from "mongoose";
+import { Types } from 'mongoose';
 
-import { Order, OrderStatus } from "../orders/order.model";
-import { Product } from "../products/product.model";
+import { Order, OrderStatus } from '../orders/order.model';
+import { Product } from '../products/product.model';
 
-import { Review } from "./review.model";
+import { Review } from './review.model';
 
-import { isValidReviewId, ReviewError } from "./review.rules";
+import { isValidReviewId, ReviewError } from './review.rules';
 
-import { PaginationInput, ReviewInput, ReviewStatus } from "./review.types";
+import { PaginationInput, ReviewInput, ReviewStatus } from './review.types';
 
 const requireObjectId = (value: unknown, fieldName: string): Types.ObjectId => {
   if (!isValidReviewId(value)) {
@@ -23,28 +23,19 @@ const requireProduct = async (productId: Types.ObjectId): Promise<void> => {
   });
 
   if (!exists) {
-    throw new ReviewError(404, "Product not found");
+    throw new ReviewError(404, 'Product not found');
   }
 };
 
 const isDuplicateKeyError = (error: unknown): boolean => {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    error.code === 11000
-  );
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
 };
 
 // CUSTOMER: Create a review for a delivered product.
-export const createReview = async (
-  userId: string,
-  productId: string,
-  input: ReviewInput,
-) => {
-  const customerObjectId = requireObjectId(userId, "user ID");
+export const createReview = async (userId: string, productId: string, input: ReviewInput) => {
+  const customerObjectId = requireObjectId(userId, 'user ID');
 
-  const productObjectId = requireObjectId(productId, "product ID");
+  const productObjectId = requireObjectId(productId, 'product ID');
 
   await requireProduct(productObjectId);
 
@@ -54,24 +45,21 @@ export const createReview = async (
   });
 
   if (existing) {
-    throw new ReviewError(409, "You have already reviewed this product");
+    throw new ReviewError(409, 'You have already reviewed this product');
   }
 
   // A delivered order proves the customer purchased this product.
   const purchasedOrder = await Order.findOne({
     userId: customerObjectId,
     status: OrderStatus.DELIVERED,
-    "items.productId": productObjectId,
+    'items.productId': productObjectId,
   })
     .sort({ createdAt: -1 })
-    .select("_id")
+    .select('_id')
     .lean();
 
   if (!purchasedOrder) {
-    throw new ReviewError(
-      403,
-      "Only customers with a delivered order can review this product",
-    );
+    throw new ReviewError(403, 'Only customers with a delivered order can review this product');
   }
 
   try {
@@ -91,7 +79,7 @@ export const createReview = async (
     return review;
   } catch (error) {
     if (isDuplicateKeyError(error)) {
-      throw new ReviewError(409, "You have already reviewed this product");
+      throw new ReviewError(409, 'You have already reviewed this product');
     }
 
     throw error;
@@ -99,11 +87,8 @@ export const createReview = async (
 };
 
 // PUBLIC: List visible reviews of a product.
-export const getProductReviews = async (
-  productId: string,
-  pagination: PaginationInput,
-) => {
-  const productObjectId = requireObjectId(productId, "product ID");
+export const getProductReviews = async (productId: string, pagination: PaginationInput) => {
+  const productObjectId = requireObjectId(productId, 'product ID');
 
   await requireProduct(productObjectId);
 
@@ -114,7 +99,7 @@ export const getProductReviews = async (
 
   const [items, total] = await Promise.all([
     Review.find(filter)
-      .select("rating title comment verifiedPurchase createdAt updatedAt")
+      .select('rating title comment verifiedPurchase createdAt updatedAt')
       .sort({ createdAt: -1, _id: -1 })
       .skip(pagination.skip)
       .limit(pagination.limit)
@@ -136,7 +121,7 @@ export const getProductReviews = async (
 
 // PUBLIC: Calculate rating summary from visible reviews.
 export const getProductReviewSummary = async (productId: string) => {
-  const productObjectId = requireObjectId(productId, "product ID");
+  const productObjectId = requireObjectId(productId, 'product ID');
 
   await requireProduct(productObjectId);
 
@@ -152,18 +137,18 @@ export const getProductReviewSummary = async (productId: string) => {
     },
     {
       $group: {
-        _id: "$rating",
+        _id: '$rating',
         count: { $sum: 1 },
       },
     },
   ]);
 
   const distribution: Record<string, number> = {
-    "1": 0,
-    "2": 0,
-    "3": 0,
-    "4": 0,
-    "5": 0,
+    '1': 0,
+    '2': 0,
+    '3': 0,
+    '4': 0,
+    '5': 0,
   };
 
   let totalReviews = 0;
@@ -177,9 +162,7 @@ export const getProductReviewSummary = async (productId: string) => {
   }
 
   const averageRating =
-    totalReviews === 0
-      ? 0
-      : Math.round((weightedSum / totalReviews) * 100) / 100;
+    totalReviews === 0 ? 0 : Math.round((weightedSum / totalReviews) * 100) / 100;
 
   return {
     productId,
@@ -190,11 +173,8 @@ export const getProductReviewSummary = async (productId: string) => {
 };
 
 // CUSTOMER: List own reviews, including hidden and deleted.
-export const getMyReviews = async (
-  userId: string,
-  pagination: PaginationInput,
-) => {
-  const customerObjectId = requireObjectId(userId, "user ID");
+export const getMyReviews = async (userId: string, pagination: PaginationInput) => {
+  const customerObjectId = requireObjectId(userId, 'user ID');
 
   const filter = {
     userId: customerObjectId,
@@ -222,14 +202,10 @@ export const getMyReviews = async (
 };
 
 // CUSTOMER: Edit own active review.
-export const updateMyReview = async (
-  userId: string,
-  reviewId: string,
-  input: ReviewInput,
-) => {
-  const customerObjectId = requireObjectId(userId, "user ID");
+export const updateMyReview = async (userId: string, reviewId: string, input: ReviewInput) => {
+  const customerObjectId = requireObjectId(userId, 'user ID');
 
-  const reviewObjectId = requireObjectId(reviewId, "review ID");
+  const reviewObjectId = requireObjectId(reviewId, 'review ID');
 
   const review = await Review.findOne({
     _id: reviewObjectId,
@@ -237,16 +213,16 @@ export const updateMyReview = async (
   });
 
   if (!review) {
-    throw new ReviewError(404, "Review not found");
+    throw new ReviewError(404, 'Review not found');
   }
 
   if (review.status === ReviewStatus.DELETED) {
-    throw new ReviewError(409, "Deleted reviews cannot be edited");
+    throw new ReviewError(409, 'Deleted reviews cannot be edited');
   }
 
   // A version supplied by the editor prevents an older tab from overwriting
   // changes committed since that editor loaded the review.
-  const version = input.version ?? (review.get("__v") as number);
+  const version = input.version ?? (review.get('__v') as number);
 
   const updated = await Review.findOneAndUpdate(
     {
@@ -274,10 +250,7 @@ export const updateMyReview = async (
   );
 
   if (!updated) {
-    throw new ReviewError(
-      409,
-      "Review changed concurrently. Please reload and retry",
-    );
+    throw new ReviewError(409, 'Review changed concurrently. Please reload and retry');
   }
 
   return updated;
@@ -285,9 +258,9 @@ export const updateMyReview = async (
 
 // CUSTOMER: Soft-delete own review.
 export const deleteMyReview = async (userId: string, reviewId: string) => {
-  const customerObjectId = requireObjectId(userId, "user ID");
+  const customerObjectId = requireObjectId(userId, 'user ID');
 
-  const reviewObjectId = requireObjectId(reviewId, "review ID");
+  const reviewObjectId = requireObjectId(reviewId, 'review ID');
 
   const review = await Review.findOne({
     _id: reviewObjectId,
@@ -295,7 +268,7 @@ export const deleteMyReview = async (userId: string, reviewId: string) => {
   });
 
   if (!review) {
-    throw new ReviewError(404, "Review not found");
+    throw new ReviewError(404, 'Review not found');
   }
 
   if (review.status === ReviewStatus.DELETED) {
@@ -305,7 +278,7 @@ export const deleteMyReview = async (userId: string, reviewId: string) => {
     };
   }
 
-  const version = review.get("__v") as number;
+  const version = review.get('__v') as number;
 
   const updated = await Review.findOneAndUpdate(
     {
@@ -332,10 +305,7 @@ export const deleteMyReview = async (userId: string, reviewId: string) => {
   );
 
   if (!updated) {
-    throw new ReviewError(
-      409,
-      "Review changed concurrently. Please reload and retry",
-    );
+    throw new ReviewError(409, 'Review changed concurrently. Please reload and retry');
   }
 
   return {
@@ -345,10 +315,7 @@ export const deleteMyReview = async (userId: string, reviewId: string) => {
 };
 
 // STAFF/ADMIN: List all reviews for moderation.
-export const getAllReviews = async (
-  pagination: PaginationInput,
-  status?: ReviewStatus,
-) => {
+export const getAllReviews = async (pagination: PaginationInput, status?: ReviewStatus) => {
   const filter = status ? { status } : {};
 
   const [items, total] = await Promise.all([
@@ -377,23 +344,23 @@ export const moderateReview = async (
   reviewId: string,
   nextStatus: ReviewStatus.VISIBLE | ReviewStatus.HIDDEN,
 ) => {
-  const reviewObjectId = requireObjectId(reviewId, "review ID");
+  const reviewObjectId = requireObjectId(reviewId, 'review ID');
 
   const review = await Review.findById(reviewObjectId);
 
   if (!review) {
-    throw new ReviewError(404, "Review not found");
+    throw new ReviewError(404, 'Review not found');
   }
 
   if (review.status === ReviewStatus.DELETED) {
-    throw new ReviewError(409, "Deleted reviews cannot be restored");
+    throw new ReviewError(409, 'Deleted reviews cannot be restored');
   }
 
   if (review.status === nextStatus) {
     return review;
   }
 
-  const version = review.get("__v") as number;
+  const version = review.get('__v') as number;
 
   const updated = await Review.findOneAndUpdate(
     {
@@ -416,10 +383,7 @@ export const moderateReview = async (
   );
 
   if (!updated) {
-    throw new ReviewError(
-      409,
-      "Review changed concurrently. Please reload and retry",
-    );
+    throw new ReviewError(409, 'Review changed concurrently. Please reload and retry');
   }
 
   return updated;

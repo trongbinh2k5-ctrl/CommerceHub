@@ -1,6 +1,6 @@
-import { Schema, model, Types } from "mongoose";
+import { Schema, model, Types } from 'mongoose';
 
-import { ReviewStatus } from "./review.types";
+import { ReviewStatus } from './review.types';
 
 export interface ReviewFields {
   userId: Types.ObjectId;
@@ -24,21 +24,21 @@ const reviewSchema = new Schema<ReviewFields>(
   {
     userId: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
       immutable: true,
     },
 
     productId: {
       type: Schema.Types.ObjectId,
-      ref: "Product",
+      ref: 'Product',
       required: true,
       immutable: true,
     },
 
     orderId: {
       type: Schema.Types.ObjectId,
-      ref: "Order",
+      ref: 'Order',
       required: true,
       immutable: true,
     },
@@ -50,7 +50,7 @@ const reviewSchema = new Schema<ReviewFields>(
       max: 5,
       validate: {
         validator: (value: number) => Number.isInteger(value),
-        message: "Rating must be an integer",
+        message: 'Rating must be an integer',
       },
     },
 
@@ -91,7 +91,7 @@ const reviewSchema = new Schema<ReviewFields>(
   },
   {
     timestamps: true,
-    versionKey: "__v",
+    versionKey: '__v',
   },
 );
 
@@ -126,4 +126,4 @@ reviewSchema.index({
   createdAt: -1,
 });
 
-export const Review = model<ReviewFields>("Review", reviewSchema);
+export const Review = model<ReviewFields>('Review', reviewSchema);

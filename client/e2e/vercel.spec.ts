@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-test('the storefront opens while Render wakes and replaces previews with live products', async ({ page }) => {
+test('the storefront opens while Render wakes and replaces previews with live products', async ({
+  page,
+}) => {
   test.skip(process.env.TEST_VERCEL !== '1', 'Build with --mode vercel first');
   let release!: () => void;
-  const ready = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/api/products?limit=24', async route => {
+  const ready = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/products?limit=24', async (route) => {
     await ready;
     await route.continue();
   });

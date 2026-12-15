@@ -1,14 +1,14 @@
-import "dotenv/config";
+import 'dotenv/config';
 
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
-import { Review } from "./review.model";
+import { Review } from './review.model';
 
 const main = async (): Promise<void> => {
   const mongoUri = process.env.MONGODB_URI;
 
   if (!mongoUri) {
-    throw new Error("MONGODB_URI is missing");
+    throw new Error('MONGODB_URI is missing');
   }
 
   await mongoose.connect(mongoUri);
@@ -19,7 +19,7 @@ const main = async (): Promise<void> => {
 
     const indexes = await Review.collection.indexes();
 
-    console.log("Review indexes created successfully");
+    console.log('Review indexes created successfully');
 
     for (const index of indexes) {
       console.log({
@@ -34,6 +34,6 @@ const main = async (): Promise<void> => {
 };
 
 main().catch((error: unknown) => {
-  console.error("Review index setup failed:", error);
+  console.error('Review index setup failed:', error);
   process.exitCode = 1;
 });
