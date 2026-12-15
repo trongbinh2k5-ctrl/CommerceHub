@@ -593,3 +593,8 @@
   .product-visual:hover,.product-visual:focus-visible,.product-visual:hover img { transform: none; }
 }
 
+.price-skeleton { display:block; width:55%; height:1rem; margin:.75rem 0; border-radius:.35rem; background:#dce5f2; }
+@media (prefers-reduced-motion:no-preference) {
+  .price-skeleton { animation:price-pulse 1s ease-in-out infinite alternate; }
+  @keyframes price-pulse { to { opacity:.4 } }
+}

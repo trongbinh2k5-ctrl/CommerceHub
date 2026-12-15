@@ -4,11 +4,31 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Check, Copy, Headphones, ShieldCheck, Tag, TicketPercent, Truck } from 'lucide-react';
 import { api, date, money } from './api';
 import { useSession } from './context';
-import { ProductCard, State } from './components';
+import { ProductCard, ProductImage, State } from './components';
 import type { Product, PublicCoupon } from './types';
 import { DiscoverySection } from './Discovery';
 import { HeroSpotlight } from './HeroSpotlight';
 import { BrandLogoMark } from './BrandLogos';
+
+const previews = [
+  ['Acer Aspire 15', 'acer-aspire-15.webp'],
+  ['LG UltraGear 24GS50F', 'lg-ultragear-24gs50f.jpg'],
+  ['Logitech G502 HERO', 'g502-hero-1.png'],
+  ['Logitech MX Keys Mini', 'mx-keys-mini-1.png'],
+].map(([name, file]) => ({ name, imageUrl: '/images/catalog-2026-11/' + file }));
+
+function FeaturedPreview() {
+  return <div role="status">
+    <p>Đang cập nhật giá và tồn kho…</p>
+    <div className="product-grid home-product-grid">
+      {previews.map(item => <Link className="product-card" key={item.name} to={'/products?search=' + encodeURIComponent(item.name)}>
+        <ProductImage product={item}/>
+        <strong>{item.name}</strong>
+        <span className="price-skeleton" aria-hidden="true"/>
+      </Link>)}
+    </div>
+  </div>;
+}
 
 export function Home() {
   const { notify } = useSession();
@@ -149,9 +169,10 @@ export function Home() {
           <Link to="/products" className="text-link">Xem tất cả <ArrowRight size={17}/></Link>
         </div>
       </div>
+      {import.meta.env.MODE === 'vercel' && products.isLoading ? <FeaturedPreview/> :
       <State loading={products.isLoading} error={products.error} retry={() => products.refetch()} empty={!selection.length}>
         <div className="product-grid home-product-grid">{selection.map(product => <ProductCard key={product._id} product={product}/>)}</div>
-      </State>
+      </State>}
     </section>
   </>;
 }

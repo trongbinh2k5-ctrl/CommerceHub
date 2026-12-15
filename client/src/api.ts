@@ -3,10 +3,12 @@ let token: string | null = null;
 let refreshEnabled = false;
 let refreshing: Promise<any> | null = null;
 let sessionVersion = 0;
+// On Vercel the UI can open before Render has finished starting.
+const requestTimeout = (normal: number) => import.meta.env.MODE === 'vercel' ? 90000 : normal;
 export function enableSessionRefresh() { refreshEnabled = true; }
 export async function restoreSession() {
   if (!refreshing) { const version = sessionVersion; refreshing = (async () => {
-    const response = await fetch(`${(import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')}/auth/refresh`, { method: 'POST', credentials: 'include', signal: AbortSignal.timeout(15000) });
+    const response = await fetch(`${(import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')}/auth/refresh`, { method: 'POST', credentials: 'include', signal: AbortSignal.timeout(requestTimeout(15000)) });
     if (!response.ok) throw new ApiError(response.status, 'Phiên đăng nhập đã hết hạn.');
     const payload = await response.json();
     if (version !== sessionVersion) throw new ApiError(409, 'Phiên đăng nhập đã thay đổi.');
@@ -47,7 +49,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown, heade
   try {
     response = await fetch(`${(import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')}${path}`, {
       method, credentials: 'include', headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}), ...headers },
-      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(20000),
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(requestTimeout(20000)),
     });
   } catch { throw new ApiError(0, 'Không thể kết nối máy chủ. Vui lòng thử lại.'); }
   const payload = await response.json().catch(() => null);

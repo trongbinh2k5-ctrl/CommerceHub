@@ -1,0 +1,6 @@
+qa
+test-results*
+playwright-report
+e2e*
+.env*
+dist
