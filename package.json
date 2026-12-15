@@ -2,10 +2,23 @@
   "name": "berylcore",
   "private": true,
   "version": "1.0.0",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
+    "lint": "eslint client server --max-warnings=0",
+    "format": "prettier --write \"{client,server}/**/*.{ts,tsx,css}\" eslint.config.mjs",
+    "format:check": "prettier --check \"{client,server}/**/*.{ts,tsx,css}\" eslint.config.mjs",
+    "check": "npm run format:check && npm run lint && npm run build && npm test --prefix client && npm test --prefix server",
     "deps:install": "npm ci --prefix client --include=dev && npm ci --prefix server --include=dev",
     "build": "npm run build --prefix client && npm run build --prefix server",
     "start": "npm start --prefix server"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
   }
 }

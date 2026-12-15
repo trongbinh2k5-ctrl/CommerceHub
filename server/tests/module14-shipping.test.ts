@@ -72,7 +72,7 @@ test("Module 14: Shipping Module - 22 Test Scenarios", { timeout: 300000 }, asyn
       body: body === undefined ? undefined : JSON.stringify(body),
     });
 
-    let resBody: any = null;
+    let resBody: any;
     const text = await res.text();
     try {
       resBody = JSON.parse(text);

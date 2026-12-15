@@ -11,6 +11,8 @@ playwright-report/
 *.log
 .vscode/
 /.local/
+/qa/
+test-results-*/
 /server/var/uploads/
 /client/qa/
 /server/credentials.json

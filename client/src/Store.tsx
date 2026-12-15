@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Minus, Plus, SlidersHorizontal, Star, Zap } from 'lucide-react';
 import { api, money, saveBuyNowIntent } from './api';
 import { useSession } from './context';
-import { FormError, PageHeading, Pagination, ProductCard, ProductImage, State } from './components';
+import { FormError, PageHeading, Pagination, ProductCard, State } from './components';
 import type { Category, Product, ReviewPage } from './types';
 import { BrandLogoMark } from './BrandLogos';
 import { ProductGallery, ProductInformation } from './ProductDetails';
@@ -23,7 +23,7 @@ export function Catalog({ collection, brand }: { collection?: Category; brand?: 
   const products = useQuery({ queryKey: ['products', query.toString()], queryFn: () => api<Product[]>(`/products?${query}`) });
   const categories = useQuery({ queryKey: ['categories'], queryFn: () => api<Category[]>('/categories') });
   const facets = useQuery({ queryKey: ['product-facets'], queryFn: () => api<{brands:string[]}>('/products/facets') });
-  const update = (key: string, value: string) => { const next = new URLSearchParams(params); value ? next.set(key, value) : next.delete(key); if (key !== 'page') next.delete('page'); setParams(next); };
+  const update = (key: string, value: string) => { const next = new URLSearchParams(params); if (value) next.set(key, value); else next.delete(key); if (key !== 'page') next.delete('page'); setParams(next); };
   const clearFilters = () => { setSearch(''); setParams({}); };
   return <div className="shell catalog">
     {(collection || brand) && <nav className="catalog-breadcrumb" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span>/</span><Link to={collection ? '/collections' : '/brands'}>{collection ? 'Danh mục' : 'Thương hiệu'}</Link><span>/</span><span aria-current="page">{collection?.name || brand}</span></nav>}

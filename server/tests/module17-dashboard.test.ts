@@ -58,7 +58,7 @@ test("Module 17: Admin Dashboard - Comprehensive Verification", { timeout: 30000
       headers,
     });
 
-    let body: any = null;
+    let body: any;
     const text = await res.text();
     try {
       body = JSON.parse(text);
@@ -132,7 +132,7 @@ test("Module 17: Admin Dashboard - Comprehensive Verification", { timeout: 30000
     });
 
     // Product 2: Stock 2 nhưng inactive (soft-deleted) -> không được tính trong low-stock
-    const productInactive = await Product.create({
+    await Product.create({
       name: "Keyboard Inactive",
       sku: "SKU-INACT-2",
       price: 500000,
@@ -175,7 +175,7 @@ test("Module 17: Admin Dashboard - Comprehensive Verification", { timeout: 30000
       paymentMethod: "COD",
     });
 
-    const paymentPaid1 = await Payment.create({
+    await Payment.create({
       orderId: order1._id,
       userId: users[0]._id,
       method: "COD",
@@ -211,7 +211,7 @@ test("Module 17: Admin Dashboard - Comprehensive Verification", { timeout: 30000
       paymentMethod: "COD",
     });
 
-    const paymentPaid2 = await Payment.create({
+    await Payment.create({
       orderId: order2._id,
       userId: users[0]._id,
       method: "COD",
@@ -247,7 +247,7 @@ test("Module 17: Admin Dashboard - Comprehensive Verification", { timeout: 30000
       paymentMethod: "COD",
     });
 
-    const paymentPending = await Payment.create({
+    await Payment.create({
       orderId: order3._id,
       userId: users[0]._id,
       method: "COD",

@@ -76,7 +76,7 @@ test(
         body: body === undefined ? undefined : JSON.stringify(body),
       });
 
-      let resBody: any = null;
+      let resBody: any;
       const text = await res.text();
       try {
         resBody = JSON.parse(text);

@@ -32,7 +32,7 @@ export function sepayReturnOrigin(value:unknown,config:NonNullable<ReturnType<ty
     if(url.origin!==value||url.username||url.password||!['http:','https:'].includes(url.protocol))return null;
     const local=['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&['5173','4173'].includes(url.port);
     const configured=[new URL(config.returnUrl).origin,...(process.env.CORS_ORIGINS||'').split(',').map(v=>v.trim())];
-    if(process.env.PUBLIC_APP_URL){try{configured.push(new URL(process.env.PUBLIC_APP_URL).origin);}catch{}}
+    if(process.env.PUBLIC_APP_URL){try{configured.push(new URL(process.env.PUBLIC_APP_URL).origin);}catch{ /* Ignore malformed optional origins. */ }}
     return local||configured.includes(value)?value:null;
   }catch{return null;}
 }

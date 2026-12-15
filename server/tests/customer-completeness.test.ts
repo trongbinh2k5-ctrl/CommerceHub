@@ -16,7 +16,6 @@ import { Product } from '../src/modules/products/product.model';
 import { Cart } from '../src/modules/cart/cart.model';
 import { Address } from '../src/modules/addresses/address.model';
 import { Coupon } from '../src/modules/coupons/coupon.model';
-import { StoreSettings } from '../src/modules/store/store.model';
 import { Order } from '../src/modules/orders/order.model';
 import { Notification, StockMovement } from '../src/modules/operations/operations.models';
 

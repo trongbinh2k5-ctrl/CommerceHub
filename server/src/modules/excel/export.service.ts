@@ -51,7 +51,7 @@ export async function exportWorkbook(kind: ExportKind, scope: unknown, ids: unkn
   if (kind === 'staff') filter.role = 'STAFF';
   if (kind === 'products' && filters.missingImages === true) filter.imageUrl = { $in: ['', null] };
   if (kind === 'revenue') filter.status = 'PAID';
-  let model: any = ({ products: Product, categories: Category, staff: User, inventory: StockMovement, orders: Order, payments: Payment, revenue: Payment, shipping: Shipment, reviews: Review, coupons: Coupon } as Record<string, any>)[kind];
+  const model: any = ({ products: Product, categories: Category, staff: User, inventory: StockMovement, orders: Order, payments: Payment, revenue: Payment, shipping: Shipment, reviews: Review, coupons: Coupon } as Record<string, any>)[kind];
   let query = model.find(filter).sort({ createdAt: -1, _id: -1 }).limit(10001);
   if (kind === 'products') query = query.populate('categoryId', 'slug name');
   if (kind === 'inventory') query = query.populate('productId', 'name sku').populate('actorId', 'fullName');

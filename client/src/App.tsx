@@ -2,7 +2,7 @@ import { Dialog } from './components';
 import {HeaderNotifications} from './HeaderNotifications';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Search, ShoppingCart, UserRound, Menu, X, Cpu, ShieldCheck, Truck, LayoutDashboard, Package, Bell, Star, MessageCircle, LogOut } from 'lucide-react';
+import { ArrowRight, Search, ShoppingCart, UserRound, Menu, Cpu, ShieldCheck, Truck, LayoutDashboard, Package, Bell, Star, MessageCircle, LogOut } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, money } from './api';
 import { useSession } from './context';

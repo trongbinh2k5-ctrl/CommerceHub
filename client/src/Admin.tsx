@@ -5,7 +5,7 @@ import { GhnShippingPanel,GhnShipmentActions } from './GhnShipping';
 import { OrderApproval, paymentMethodLabel } from './OrderApproval';
 import { ChatWorkspace, useChatUnread } from './Chat';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDownToLine, ArrowUpRight, BarChart3, Boxes, CreditCard, LayoutDashboard, MessageSquare, Package, Plus, Search, Tags, Truck } from 'lucide-react';
 import { api, date, listItems, money, uploadImage } from './api';
@@ -75,7 +75,7 @@ function ActionForm({ action, close, done }: { action: Action; close: () => void
   })}<FormError error={error}/><button className="button" data-tone={/^(Hủy|Xóa)/.test(action.title) ? 'danger' : undefined} disabled={busy || uploading}>{busy ? 'Đang lưu…' : 'Xác nhận'}<ArrowUpRight size={17}/></button></form></Dialog>;
 }
 export function Admin() {
-  const { user, loading } = useSession(); const location = useLocation(); const navigate = useNavigate();
+  const { user, loading } = useSession(); const location = useLocation();
   const chatUnread = useChatUnread(user?.role === 'ADMIN' || user?.role === 'STAFF');
   if (loading) return <State loading/>;
   if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace/>;

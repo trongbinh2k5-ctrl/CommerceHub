@@ -72,7 +72,7 @@ function AddressForm({ address, close, onSaved }: { address?: Address; close: ()
 }
 export function Account() {
   const [reviewEditor, setReviewEditor] = useState<Review | null>(null);
-  const { user, loading, logout, notify } = useSession(); const location = useLocation(); const [params, setParams] = useSearchParams(); const requestedTab = params.get('tab') || 'profile'; const tab = ['profile', 'orders', 'addresses', 'reviews', 'support', 'notifications', 'staff-application'].includes(requestedTab) ? requestedTab : 'orders';
+  const { user, loading, notify } = useSession(); const location = useLocation(); const [params, setParams] = useSearchParams(); const requestedTab = params.get('tab') || 'profile'; const tab = ['profile', 'orders', 'addresses', 'reviews', 'support', 'notifications', 'staff-application'].includes(requestedTab) ? requestedTab : 'orders';
   const [reviewPage, setReviewPage] = useState(1);
   const [editor, setEditor] = useState<Address | 'new' | null>(null); const [deleting, setDeleting] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const query = useQueryClient();

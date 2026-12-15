@@ -3,7 +3,6 @@ import { authenticate } from "../../middlewares/auth.middleware";
 import { authorize } from "../../middlewares/authorize.middleware";
 import {
   addCategory,
-  getCategories,
   getAdminCategories,
   editCategory,
   hideCategory,

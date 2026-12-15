@@ -19,7 +19,7 @@ test('chat ownership, assignment, delivery and scripted assistant', { timeout: 1
     await mongoose.connect(mongo.getUri('chat_tests'));
     await Promise.all(Object.values(mongoose.models).map(m => m.init()));
     const users = await User.create(['CUSTOMER','CUSTOMER','STAFF','STAFF','ADMIN'].map((role, i) => ({ role, email: `chat${i}@test.local`, fullName: `Chat ${i}`, passwordHash: 'not-a-login-password' })));
-    const [customer, other, staff, second, admin] = users;
+    const [customer, other, staff, second] = users;
     const tokens = users.map(u => jwt.sign({ role: u.role }, process.env.JWT_ACCESS_SECRET!, { subject: u.id }));
     const [ct, ot, st, ss, at] = tokens;
     server = createApp({ apiRateLimit: 10000 }).listen(0, '127.0.0.1'); await once(server, 'listening');
