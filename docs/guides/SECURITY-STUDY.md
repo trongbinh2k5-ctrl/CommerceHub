@@ -2,13 +2,13 @@
 
 Cập nhật: **12/11/2026**. Tài liệu dành cho việc đọc mã, ôn kiến thức và trình bày dự án trong CV/phỏng vấn.
 
-Lịch sử phát hiện trong tài liệu này thuộc đợt 12/11. Kết quả kiểm tra hiện tại: [tổng kết 24/11/2026](FINAL-REVIEW-2026-11-24.md). Câu hỏi ôn theo toàn bộ dự án: [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md).
+Lịch sử phát hiện trong tài liệu này thuộc đợt 12/11. Kết quả kiểm tra hiện tại: [tổng kết 24/11/2026](../archive/FINAL-REVIEW-2026-11-24.md). Câu hỏi ôn theo toàn bộ dự án: [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md).
 
 ## 1. Hiểu đúng số lượng phát hiện
 
 Đã xác nhận và sửa **2 điểm yếu trong mã ứng dụng** bằng kiểm thử tái hiện. Đồng thời đã cập nhật **4 thư viện liên quan đến 7 cảnh báo bảo mật**. Cảnh báo thư viện không đồng nghĩa đường khai thác đó đã hoạt động trên website; chưa tái hiện khai thác các cảnh báo này qua nghiệp vụ của ứng dụng.
 
-Không có bằng chứng từ đợt kiểm tra cho thấy dữ liệu thật từng bị khai thác. Báo cáo kỹ thuật và phạm vi kiểm tra: [SECURITY-REVIEW-2026-11-12.md](SECURITY-REVIEW-2026-11-12.md).
+Không có bằng chứng từ đợt kiểm tra cho thấy dữ liệu thật từng bị khai thác. Báo cáo kỹ thuật và phạm vi kiểm tra: [SECURITY-REVIEW-2026-11-12.md](../archive/SECURITY-REVIEW-2026-11-12.md).
 
 ## 2. Hai điểm yếu của ứng dụng đã xác nhận
 
@@ -22,10 +22,10 @@ Không có bằng chứng từ đợt kiểm tra cho thấy dữ liệu thật t
 
 | Đọc ở đâu | Nội dung cần xem |
 |---|---|
-| [auth.service.ts](server/src/modules/auth/auth.service.ts) | `loginUser` trả thêm version nội bộ gắn với lần kiểm tra mật khẩu |
-| [auth.controller.ts](server/src/modules/auth/auth.controller.ts) | Truyền version đó vào `startLoginSession` |
-| [account.service.ts](server/src/modules/auth/account.service.ts) | So sánh version trước khi cấp phiên |
-| [security-auth-race.test.ts](server/tests/security-auth-race.test.ts) | Chèn thao tác đổi mật khẩu chính xác giữa hai bước, không dựa vào sleep |
+| [auth.service.ts](../../server/src/modules/auth/auth.service.ts) | `loginUser` trả thêm version nội bộ gắn với lần kiểm tra mật khẩu |
+| [auth.controller.ts](../../server/src/modules/auth/auth.controller.ts) | Truyền version đó vào `startLoginSession` |
+| [account.service.ts](../../server/src/modules/auth/account.service.ts) | So sánh version trước khi cấp phiên |
+| [security-auth-race.test.ts](../../server/tests/security-auth-race.test.ts) | Chèn thao tác đổi mật khẩu chính xác giữa hai bước, không dựa vào sleep |
 
 **Bằng chứng:** trước sửa trả 200 thay vì 401. Sau sửa trả 401, không cấp cookie, không tạo session; mật khẩu mới vẫn đăng nhập được và mật khẩu cũ bị từ chối.
 
@@ -46,9 +46,9 @@ Không có bằng chứng từ đợt kiểm tra cho thấy dữ liệu thật t
 
 | Đọc ở đâu | Nội dung cần xem |
 |---|---|
-| [zip-guard.ts](server/src/modules/excel/zip-guard.ts) | Kiểm tra cấu trúc và giải nén có giới hạn |
-| [workbook.ts](server/src/modules/excel/workbook.ts) | Gọi guard trước khi ExcelJS đọc workbook |
-| [security-xlsx.test.ts](server/tests/security-xlsx.test.ts) | Mẫu nhỏ có dữ liệu thực 128 KB nhưng khai 0 byte |
+| [zip-guard.ts](../../server/src/modules/excel/zip-guard.ts) | Kiểm tra cấu trúc và giải nén có giới hạn |
+| [workbook.ts](../../server/src/modules/excel/workbook.ts) | Gọi guard trước khi ExcelJS đọc workbook |
+| [security-xlsx.test.ts](../../server/tests/security-xlsx.test.ts) | Mẫu nhỏ có dữ liệu thực 128 KB nhưng khai 0 byte |
 
 **Bằng chứng:** trước sửa mẫu sai kích thước vẫn tới parser; sau sửa bị chặn trước khi gọi ExcelJS. Không tạo file khổng lồ hoặc làm cạn RAM để thử nghiệm, nên tác động DoS quy mô lớn là đánh giá rủi ro từ đường xử lý.
 
@@ -74,8 +74,8 @@ Bốn cảnh báo Mongoose trên ảnh hưởng nhánh 9.0.0–9.11.3; đối ch
 
 ### Cập nhật ở file nào và tại sao chọn cách đó?
 
-- [server/package.json](server/package.json): Mongoose dùng `~9.11.4`; override riêng `exceljs.uuid` thành `11.1.1`.
-- [server/package-lock.json](server/package-lock.json): lưu chính xác các bản đã giải quyết, gồm body-parser và qs.
+- [server/package.json](../../server/package.json): Mongoose dùng `~9.11.4`; override riêng `exceljs.uuid` thành `11.1.1`.
+- [server/package-lock.json](../../server/package-lock.json): lưu chính xác các bản đã giải quyết, gồm body-parser và qs.
 - Dùng `npm audit fix` để lấy cập nhật tương thích cho body-parser/qs, không dùng `--force`.
 - Giữ ExcelJS 4.4.0 và thay UUID qua override thay vì chấp nhận đề xuất hạ ExcelJS xuống 3.4.0. Override cần được kiểm thử tương thích vì thay dependency qua ranh giới major.
 - Chạy lại kiểm thử backend, frontend, Excel và toàn bộ E2E sau thay đổi thư viện.
@@ -95,7 +95,7 @@ Bốn cảnh báo Mongoose trên ảnh hưởng nhánh 9.0.0–9.11.3; đối ch
 | Upload ảnh | STAFF/ADMIN, giới hạn dung lượng, kiểm tra chữ ký cơ bản PNG/JPEG/WebP, tên UUID, không nhận SVG, header bảo vệ khi phục vụ file | Phòng vệ hiện có; kiểm tra chữ ký cơ bản không phải quét mã độc đầy đủ |
 | Bí mật cấu hình | `.env` được ignore, không đưa khóa vào frontend; quét các mẫu khóa đặc hiệu trong nguồn/build đã kiểm tra | Quét không phát hiện không chứng minh mọi bí mật đều an toàn |
 
-File reset mật khẩu: [account.service.ts](server/src/modules/auth/account.service.ts). Kiểm thử liên quan: [customer-completeness.test.ts](server/tests/customer-completeness.test.ts), [staff-management.test.ts](server/tests/staff-management.test.ts).
+File reset mật khẩu: [account.service.ts](../../server/src/modules/auth/account.service.ts). Kiểm thử liên quan: [customer-completeness.test.ts](../../server/tests/customer-completeness.test.ts), [staff-management.test.ts](../../server/tests/staff-management.test.ts).
 
 Hiển thị tên Admin trong chat, thông báo phân công thành công và link localhost không mở được trên điện thoại là vấn đề giao diện/cấu hình kết nối; không tính vào danh sách lỗ hổng bảo mật.
 
@@ -108,7 +108,7 @@ Kết quả đợt rà soát 12/11/2026, không phải một lần chạy mới 
 - Build backend và frontend thành công; npm audit ghi nhận **0 cảnh báo** ở cả hai.
 - Quét heuristic 164 file không thấy mẫu khóa đặc hiệu thuộc bộ quy tắc đã dùng.
 
-Chứng cứ ở [qa/security-review-2026-11-12](qa/security-review-2026-11-12): `backend-tests.log`, `e2e-results.json`, `backend-audit.json`, `frontend-audit.json`, `source-scan.json`.
+Chứng cứ ở qa/security-review-2026-11-12 (`qa/security-review-2026-11-12`): `backend-tests.log`, `e2e-results.json`, `backend-audit.json`, `frontend-audit.json`, `source-scan.json`.
 
 Hai kiểm thử tái hiện dùng database tạm và dữ liệu giả, không sửa tài khoản thật hoặc gửi email thật.
 

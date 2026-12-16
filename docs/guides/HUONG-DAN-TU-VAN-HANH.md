@@ -1,6 +1,6 @@
-# Hướng dẫn tự vận hành và sửa CommerceHub
+# Hướng dẫn tự vận hành và sửa BerylCore
 
-Cập nhật theo mã nguồn ngày **06/11/2026**. Thư mục dự án trên máy: `D:\CommerceHub`.
+Bản gốc ngày 06/11/2026. Sơ đồ mã giao diện được cập nhật ngày 16/12/2026. Các ví dụ dùng thư mục `D:\CommerceHub`. Xem [cách chạy bản demo](../../README.md#run-locally) và [cấu hình triển khai hiện tại](../deployment.md).
 
 Tài liệu này giúp bạn làm hai việc: điều hành cửa hàng bằng trang quản trị và tìm đúng file khi muốn sửa website. Những phần chưa tích hợp được ghi rõ, không coi cấu hình mẫu là dịch vụ đang chạy thật.
 
@@ -14,8 +14,8 @@ Tài liệu này giúp bạn làm hai việc: điều hành cửa hàng bằng t
 | Tạo/khóa nhân viên | Trên web: **Quản trị → Tài khoản**; xem [hướng dẫn nhân viên](STAFF-MANAGEMENT.md) |
 | Tạo, thay thế, khóa hoặc xóa ADMIN | Xem [hướng dẫn bảo trì tài khoản admin](HUONG-DAN-TAO-VA-XOA-ADMIN.md); hiện chưa có công cụ này trên web |
 | Sửa liên hệ, chính sách, phí giao hàng | Trên web: **Quản trị → Cửa hàng** |
-| Sửa chữ, ảnh giới thiệu, bố cục trang chủ | [client/src/Home.tsx](client/src/Home.tsx) và [client/src/storefront.css](client/src/storefront.css) |
-| Sửa logo chữ, menu, footer hoặc đường dẫn trang | [client/src/App.tsx](client/src/App.tsx) |
+| Sửa chữ, ảnh giới thiệu, bố cục trang chủ | [client/src/Home.tsx](../../client/src/Home.tsx) và [client/src/storefront.css](../../client/src/storefront.css) |
+| Sửa menu, logo, footer hoặc đường dẫn | [layout](../../client/src/layout), [BrandLogo](../../client/src/BrandLogo.tsx), [App](../../client/src/App.tsx) |
 | Hiểu file nào phụ trách phần nào | Mục [5. Bản đồ frontend](#5-bản-đồ-frontend) và [6. Bản đồ backend](#6-bản-đồ-backend) |
 | Đổi kết nối database/email/cổng chạy | Mục [8. Cấu hình](#8-cấu-hình) |
 | Website lỗi hoặc sửa code chưa thấy hiệu lực | Mục [9. Tìm lỗi](#9-tìm-lỗi) |
@@ -41,7 +41,7 @@ D:\CommerceHub
 │   ├── .env                 Cấu hình thật trên máy; không đưa lên Git
 │   ├── .env.example         Mẫu tên biến cấu hình; không chứa khóa thật
 │   └── var/uploads/         Ảnh tải lên nếu dùng đường dẫn mặc định
-└── Các file .md             Tài liệu sử dụng, vận hành và kiểm chứng
+└── docs/                    Hướng dẫn sử dụng, vận hành và kiểm chứng
 ```
 
 Dữ liệu sản phẩm, tài khoản, giá, tồn kho, đơn hàng nằm trong **MongoDB**, không nằm trong `Home.tsx` hay file Excel. Ảnh có thể là file tĩnh trong `client/public/images`, file upload trên server hoặc URL HTTPS.
@@ -88,7 +88,7 @@ Giữ hai terminal đang chạy khi sử dụng. Để dừng, chọn từng ter
 
 ### 3.2. Muốn tập thao tác mà không đụng dữ liệu thật
 
-Dùng bản demo riêng. Các lệnh và tài khoản mẫu nằm trong [client/README.md](client/README.md), mục **Bản trải nghiệm với database tạm**. Demo dùng backend cổng 5001 và database tạm; dữ liệu mất khi dừng tiến trình. Tài khoản demo chỉ tồn tại trong môi trường demo.
+Dùng bản demo riêng. Các lệnh và tài khoản mẫu nằm trong [client/README.md](../../client/README.md), mục **Bản trải nghiệm với database tạm**. Demo dùng backend cổng 5001 và database tạm; dữ liệu mất khi dừng tiến trình. Tài khoản demo chỉ tồn tại trong môi trường demo.
 
 Khi chuyển từ demo về backend thật, kiểm tra terminal frontend có đang giữ biến `API_TARGET` trỏ tới cổng 5001 hay không. Nếu có, mở terminal mới hoặc bỏ biến trước khi chạy lại:
 
@@ -155,26 +155,27 @@ Các đường dẫn dưới đây đều tính từ `D:\CommerceHub`. Bạn có
 
 | File | Chức năng | Mở khi muốn sửa |
 | --- | --- | --- |
-| [main.tsx](client/src/main.tsx) | Khởi động React, đăng ký router, session, cache dữ liệu và thứ tự CSS | Cấu trúc khởi tạo ứng dụng |
-| [App.tsx](client/src/App.tsx) | Header, logo chữ, menu, footer, các đường dẫn trang và gate khách hàng | Menu/logo/footer, thêm đường dẫn trang |
-| [Home.tsx](client/src/Home.tsx) | Nội dung trang chủ, phần ảnh tiêu điểm, danh mục nhanh và lưới nổi bật | Câu giới thiệu, nút trang chủ, chọn sản phẩm tiêu điểm |
-| [Store.tsx](client/src/Store.tsx) | Catalogue, bộ lọc, trang chi tiết chính và trang câu chuyện | Bộ lọc, cách mua ở trang chi tiết, nội dung câu chuyện |
-| [ProductDetails.tsx](client/src/ProductDetails.tsx) | Bộ ảnh/phóng to, thông số, phiên bản, sản phẩm liên quan, metadata sản phẩm | Cách trình bày thông số/ảnh/phiên bản |
-| [Account.tsx](client/src/Account.tsx) | Đăng nhập/đăng ký, tài khoản, địa chỉ, giỏ, checkout, chi tiết đơn | Các màn hình mua hàng và theo dõi đơn |
-| [AccountExtras.tsx](client/src/AccountExtras.tsx) | Quên/reset/xác minh email, hồ sơ, đổi mật khẩu/email, thiết bị đăng nhập | Biểu mẫu bảo mật tài khoản |
-| [StaffOnboarding.tsx](client/src/StaffOnboarding.tsx) | Chuyển người cần đổi mật khẩu tới trang thiết lập bắt buộc | Màn hình nhân viên đăng nhập lần đầu |
-| [CustomerServices.tsx](client/src/CustomerServices.tsx) | Khách gửi yêu cầu sau mua và đọc thông báo | Giao diện bảo hành/đổi trả/thông báo |
-| [Admin.tsx](client/src/Admin.tsx) | Khung quản trị, menu, dashboard và bảng sản phẩm/đơn/vận chuyển/thanh toán... | Biểu mẫu thêm/sửa sản phẩm và các bảng vận hành chính |
-| [AdminStaff.tsx](client/src/AdminStaff.tsx) | Danh sách tài khoản, tạo nhân viên, cấp lại mật khẩu, nhật ký | Quản lý nhân viên và màn hình audit |
-| [AdminOperations.tsx](client/src/AdminOperations.tsx) | Chọn màn hình tài khoản/cửa hàng; biểu mẫu cấu hình cửa hàng | Biểu mẫu chính sách, liên hệ, phí giao hàng |
-| [AdminWorkflow.tsx](client/src/AdminWorkflow.tsx) | Quản lý yêu cầu sau mua và xem sổ kho | Giao diện xử lý hỗ trợ/kho |
-| [StorePages.tsx](client/src/StorePages.tsx) | Trang liên hệ và các trang chính sách công khai | Cách hiển thị liên hệ/chính sách; nội dung thật sửa trên quản trị |
-| [ReviewEditor.tsx](client/src/ReviewEditor.tsx) | Khách chỉnh sửa đánh giá của mình | Biểu mẫu sửa đánh giá |
-| [components.tsx](client/src/components.tsx) | Nút/thẻ ảnh sản phẩm, dialog, loading/error/empty, badge, phân trang | Thành phần dùng chung ở nhiều trang |
-| [context.tsx](client/src/context.tsx) | Trạng thái đăng nhập, login/logout, khôi phục phiên, thông báo | Hành vi giữ/đổi tài khoản và đăng xuất |
-| [api.ts](client/src/api.ts) | Gọi backend, Bearer token, refresh, xử lý lỗi, upload, định dạng tiền/ngày | Kết nối frontend–backend hoặc nhãn trạng thái |
-| [types.ts](client/src/types.ts) | Kiểu dữ liệu TypeScript của sản phẩm, đơn, người dùng... | Thêm trường dữ liệu được frontend sử dụng |
-| [product-media.ts](client/src/product-media.ts) | Chọn ảnh minh họa có ghi nhãn khi thiếu ảnh thật | Quy tắc ảnh dự phòng |
+| [main.tsx](../../client/src/main.tsx) | Khởi động React, đăng ký router, session, cache dữ liệu và thứ tự CSS | Cấu trúc khởi tạo ứng dụng |
+| [App.tsx](../../client/src/App.tsx) | Định tuyến và quyền truy cập trang khách hàng | Thêm đường dẫn hoặc thay trang đích |
+| [layout](../../client/src/layout) | Thanh điều hướng, tìm kiếm và chân trang | Chỉnh menu tại SiteHeader và liên kết tại SiteFooter |
+| [Home.tsx](../../client/src/Home.tsx) | Nội dung trang chủ, phần ảnh tiêu điểm, danh mục nhanh và lưới nổi bật | Câu giới thiệu, nút trang chủ, chọn sản phẩm tiêu điểm |
+| [Store.tsx](../../client/src/Store.tsx), [ProductDetail](../../client/src/pages/ProductDetail.tsx), [Story](../../client/src/pages/Story.tsx) | Danh mục, trang sản phẩm và giới thiệu | Chỉnh bộ lọc hoặc cách mua hàng |
+| [ProductDetails.tsx](../../client/src/ProductDetails.tsx) | Bộ ảnh/phóng to, thông số, phiên bản, sản phẩm liên quan, metadata sản phẩm | Cách trình bày thông số/ảnh/phiên bản |
+| [Account.tsx](../../client/src/Account.tsx), [pages](../../client/src/pages) | Tài khoản và các trang riêng cho khách | Đăng nhập, địa chỉ, giỏ hàng, thanh toán và theo dõi đơn |
+| [AccountExtras.tsx](../../client/src/AccountExtras.tsx) | Quên/reset/xác minh email, hồ sơ, đổi mật khẩu/email, thiết bị đăng nhập | Biểu mẫu bảo mật tài khoản |
+| [StaffOnboarding.tsx](../../client/src/StaffOnboarding.tsx) | Chuyển người cần đổi mật khẩu tới trang thiết lập bắt buộc | Màn hình nhân viên đăng nhập lần đầu |
+| [CustomerServices.tsx](../../client/src/CustomerServices.tsx) | Khách gửi yêu cầu sau mua và đọc thông báo | Giao diện bảo hành/đổi trả/thông báo |
+| [Admin.tsx](../../client/src/Admin.tsx), [admin](../../client/src/admin) | Menu quản trị, tổng quan, bảng dữ liệu và biểu mẫu | Chỉnh cột ở ResourceCells, thao tác ở ResourceActions và trường dữ liệu ở resourceFields |
+| [AdminStaff.tsx](../../client/src/AdminStaff.tsx) | Danh sách tài khoản, tạo nhân viên, cấp lại mật khẩu, nhật ký | Quản lý nhân viên và màn hình audit |
+| [AdminOperations.tsx](../../client/src/AdminOperations.tsx) | Chọn màn hình tài khoản/cửa hàng; biểu mẫu cấu hình cửa hàng | Biểu mẫu chính sách, liên hệ, phí giao hàng |
+| [AdminWorkflow.tsx](../../client/src/AdminWorkflow.tsx) | Quản lý yêu cầu sau mua và xem sổ kho | Giao diện xử lý hỗ trợ/kho |
+| [StorePages.tsx](../../client/src/StorePages.tsx) | Trang liên hệ và các trang chính sách công khai | Cách hiển thị liên hệ/chính sách; nội dung thật sửa trên quản trị |
+| [ReviewEditor.tsx](../../client/src/ReviewEditor.tsx) | Khách chỉnh sửa đánh giá của mình | Biểu mẫu sửa đánh giá |
+| [components.tsx](../../client/src/components.tsx) | Nút/thẻ ảnh sản phẩm, dialog, loading/error/empty, badge, phân trang | Thành phần dùng chung ở nhiều trang |
+| [context.tsx](../../client/src/context.tsx) | Trạng thái đăng nhập, login/logout, khôi phục phiên, thông báo | Hành vi giữ/đổi tài khoản và đăng xuất |
+| [api.ts](../../client/src/api.ts) | Gọi backend, Bearer token, refresh, xử lý lỗi, upload, định dạng tiền/ngày | Kết nối frontend–backend hoặc nhãn trạng thái |
+| [types.ts](../../client/src/types.ts) | Kiểu dữ liệu TypeScript của sản phẩm, đơn, người dùng... | Thêm trường dữ liệu được frontend sử dụng |
+| [product-media.ts](../../client/src/product-media.ts) | Chọn ảnh minh họa có ghi nhãn khi thiếu ảnh thật | Quy tắc ảnh dự phòng |
 
 ### CSS: sửa ở file nào để tránh sửa nhầm?
 
@@ -188,15 +189,15 @@ Nếu hai quy tắc có cùng độ ưu tiên, quy tắc tải sau sẽ thắng.
 
 | File | Vai trò hiện tại |
 | --- | --- |
-| [styles.css](client/src/styles.css) | Bố cục nền, breakpoint, font Be Vietnam Pro và nhiều kiểu gốc |
-| [typography-motion.css](client/src/typography-motion.css) | Độ rõ chữ, khoảng dòng, hiệu ứng menu, ảnh và thông báo |
-| [header-cart.css](client/src/header-cart.css) | Biểu tượng xe đẩy, nhãn Giỏ hàng và số lượng trên thanh đầu trang |
-| [HeroSpotlight.tsx](client/src/HeroSpotlight.tsx) | Banner tự đổi ảnh mỗi 4,5 giây; chọn ảnh và tự tiếp tục sau khi rời focus; không có nút tạm dừng |
-| [banner-motion.css](client/src/banner-motion.css) | Chuyển mờ ảnh banner, chấm chọn ảnh và nút điều khiển gọn |
-| [usePageMotion.ts](client/src/usePageMotion.ts) | Chuyển động khi đổi trang/cuộn, tôn trọng tùy chọn giảm chuyển động |
-| [ui.css](client/src/ui.css) | Kiểu chung cho nút, input, bảng, trạng thái và dialog |
-| [storefront.css](client/src/storefront.css) | Bảng màu xanh/cam đang dùng, header/footer, trang chủ, thẻ sản phẩm/catalogue |
-| [completeness.css](client/src/completeness.css) | Các phần mở rộng: hồ sơ, gallery, chính sách, nhân viên, onboarding, audit |
+| [styles.css](../../client/src/styles.css) | Bố cục nền, breakpoint, font Be Vietnam Pro và nhiều kiểu gốc |
+| [typography-motion.css](../../client/src/typography-motion.css) | Độ rõ chữ, khoảng dòng, hiệu ứng menu, ảnh và thông báo |
+| [header-cart.css](../../client/src/header-cart.css) | Biểu tượng xe đẩy, nhãn Giỏ hàng và số lượng trên thanh đầu trang |
+| [HeroSpotlight.tsx](../../client/src/HeroSpotlight.tsx) | Banner tự đổi ảnh mỗi 4,5 giây; chọn ảnh và tự tiếp tục sau khi rời focus; không có nút tạm dừng |
+| [banner-motion.css](../../client/src/banner-motion.css) | Chuyển mờ ảnh banner, chấm chọn ảnh và nút điều khiển gọn |
+| [usePageMotion.ts](../../client/src/usePageMotion.ts) | Chuyển động khi đổi trang/cuộn, tôn trọng tùy chọn giảm chuyển động |
+| [ui.css](../../client/src/ui.css) | Kiểu chung cho nút, input, bảng, trạng thái và dialog |
+| [storefront.css](../../client/src/storefront.css) | Bảng màu xanh/cam đang dùng, header/footer, trang chủ, thẻ sản phẩm/catalogue |
+| [completeness.css](../../client/src/completeness.css) | Các phần mở rộng: hồ sơ, gallery, chính sách, nhân viên, onboarding, audit |
 
 Màu xanh chính hiện được đặt bằng `--primary` trong `storefront.css`; màu giá/nhấn ấm dùng `--brand-accent`. Hãy xem các biến tại `:root` ở đầu file này trước khi sửa màu. Sửa biến trong `ui.css` có thể không thấy hiệu lực vì bị `storefront.css` ghi đè.
 
@@ -216,37 +217,37 @@ Một số module nhỏ gộp xử lý ngay trong router; không phải module n
 
 | Phần | Vị trí cần mở |
 | --- | --- |
-| Khởi động server/cổng/JWT secret | [server/src/index.ts](server/src/index.ts) |
-| Danh sách nhóm API và gắn middleware | [server/src/app.ts](server/src/app.ts) |
-| Kết nối MongoDB, khởi tạo index | [server/src/config/database.ts](server/src/config/database.ts) |
-| Ai đang đăng nhập; thu hồi phiên; bắt đổi mật khẩu | [auth.middleware.ts](server/src/middlewares/auth.middleware.ts) |
-| Cho phép vai trò nào gọi API | [authorize.middleware.ts](server/src/middlewares/authorize.middleware.ts) và router tương ứng |
-| CORS, security header, giới hạn số request | [security.middleware.ts](server/src/middlewares/security.middleware.ts) |
-| Cách trả lỗi chung | [error.middleware.ts](server/src/middlewares/error.middleware.ts) |
-| Cấu trúc tài khoản và vai trò | [user.model.ts](server/src/modules/auth/user.model.ts) |
-| Đăng ký/kiểm tra mật khẩu đăng nhập | [auth.service.ts](server/src/modules/auth/auth.service.ts), [auth.controller.ts](server/src/modules/auth/auth.controller.ts) |
-| Các đường dẫn tài khoản | [auth.router.ts](server/src/modules/auth/auth.router.ts) |
-| Refresh, hồ sơ, đổi/reset mật khẩu/email, phiên đăng nhập | [account.service.ts](server/src/modules/auth/account.service.ts) |
-| Session và token xác minh/khôi phục lưu ở đâu | [account.models.ts](server/src/modules/auth/account.models.ts) |
-| Tạo/cấp lại mật khẩu nhân viên, khóa/đổi quyền | [staff-admin.router.ts](server/src/modules/auth/staff-admin.router.ts); `admin-user.router.ts` chỉ chuyển tiếp export |
-| Gửi email qua provider | [mail.service.ts](server/src/modules/auth/mail.service.ts) |
-| Sản phẩm, giá, tồn, ẩn/khôi phục | [product.controller.ts](server/src/modules/products/product.controller.ts), [product.service.ts](server/src/modules/products/product.service.ts), [product.model.ts](server/src/modules/products/product.model.ts) |
-| Kiểm tra thông số/bộ ảnh, lọc sản phẩm | [product-details.ts](server/src/modules/products/product-details.ts), [product-query.parser.ts](server/src/modules/products/product-query.parser.ts) |
-| Upload file ảnh | [media.router.ts](server/src/modules/products/media.router.ts) |
+| Khởi động server/cổng/JWT secret | [server/src/index.ts](../../server/src/index.ts) |
+| Danh sách nhóm API và gắn middleware | [server/src/app.ts](../../server/src/app.ts) |
+| Kết nối MongoDB, khởi tạo index | [server/src/config/database.ts](../../server/src/config/database.ts) |
+| Ai đang đăng nhập; thu hồi phiên; bắt đổi mật khẩu | [auth.middleware.ts](../../server/src/middlewares/auth.middleware.ts) |
+| Cho phép vai trò nào gọi API | [authorize.middleware.ts](../../server/src/middlewares/authorize.middleware.ts) và router tương ứng |
+| CORS, security header, giới hạn số request | [security.middleware.ts](../../server/src/middlewares/security.middleware.ts) |
+| Cách trả lỗi chung | [error.middleware.ts](../../server/src/middlewares/error.middleware.ts) |
+| Cấu trúc tài khoản và vai trò | [user.model.ts](../../server/src/modules/auth/user.model.ts) |
+| Đăng ký/kiểm tra mật khẩu đăng nhập | [auth.service.ts](../../server/src/modules/auth/auth.service.ts), [auth.controller.ts](../../server/src/modules/auth/auth.controller.ts) |
+| Các đường dẫn tài khoản | [auth.router.ts](../../server/src/modules/auth/auth.router.ts) |
+| Refresh, hồ sơ, đổi/reset mật khẩu/email, phiên đăng nhập | [account.service.ts](../../server/src/modules/auth/account.service.ts) |
+| Session và token xác minh/khôi phục lưu ở đâu | [account.models.ts](../../server/src/modules/auth/account.models.ts) |
+| Tạo/cấp lại mật khẩu nhân viên, khóa/đổi quyền | [staff-admin.router.ts](../../server/src/modules/auth/staff-admin.router.ts); `admin-user.router.ts` chỉ chuyển tiếp export |
+| Gửi email qua provider | [mail.service.ts](../../server/src/modules/auth/mail.service.ts) |
+| Sản phẩm, giá, tồn, ẩn/khôi phục | [product.controller.ts](../../server/src/modules/products/product.controller.ts), [product.service.ts](../../server/src/modules/products/product.service.ts), [product.model.ts](../../server/src/modules/products/product.model.ts) |
+| Kiểm tra thông số/bộ ảnh, lọc sản phẩm | [product-details.ts](../../server/src/modules/products/product-details.ts), [product-query.parser.ts](../../server/src/modules/products/product-query.parser.ts) |
+| Upload file ảnh | [media.router.ts](../../server/src/modules/products/media.router.ts) |
 | Giỏ hàng | `server/src/modules/cart/` |
 | Địa chỉ | `server/src/modules/addresses/` |
 | Danh mục | `server/src/modules/categories/` |
-| Tạo/hủy/xác nhận đơn; giữ/trả tồn; coupon | [order.service.ts](server/src/modules/orders/order.service.ts) |
-| Báo giá checkout trước khi đặt | [quote.service.ts](server/src/modules/orders/quote.service.ts) |
-| Cấu trúc snapshot đơn hàng | [order.model.ts](server/src/modules/orders/order.model.ts) |
-| Xác nhận thanh toán COD | [payment.service.ts](server/src/modules/payments/payment.service.ts) |
-| Tiến trình vận chuyển và điều kiện cập nhật | [shipping.service.ts](server/src/modules/shipping/shipping.service.ts), [shipping.types.ts](server/src/modules/shipping/shipping.types.ts) |
+| Tạo/hủy/xác nhận đơn; giữ/trả tồn; coupon | [order.service.ts](../../server/src/modules/orders/order.service.ts) |
+| Báo giá checkout trước khi đặt | [quote.service.ts](../../server/src/modules/orders/quote.service.ts) |
+| Cấu trúc snapshot đơn hàng | [order.model.ts](../../server/src/modules/orders/order.model.ts) |
+| Xác nhận thanh toán COD | [payment.service.ts](../../server/src/modules/payments/payment.service.ts) |
+| Tiến trình vận chuyển và điều kiện cập nhật | [shipping.service.ts](../../server/src/modules/shipping/shipping.service.ts), [shipping.types.ts](../../server/src/modules/shipping/shipping.types.ts) |
 | Mã giảm giá | `server/src/modules/coupons/` |
 | Đánh giá và kiểm duyệt | `server/src/modules/reviews/` |
 | Báo cáo doanh thu/thống kê | `server/src/modules/dashboard/` |
-| Yêu cầu sau mua, thông báo, lịch sử kho | [operations.router.ts](server/src/modules/operations/operations.router.ts), [operations.models.ts](server/src/modules/operations/operations.models.ts) |
-| Ghi nhật ký quản trị, truy vấn nhật ký | [audit.service.ts](server/src/modules/operations/audit.service.ts), [audit.router.ts](server/src/modules/operations/audit.router.ts) |
-| Nội dung cửa hàng và cách tính phí giao hàng | [store.router.ts](server/src/modules/store/store.router.ts), [store.model.ts](server/src/modules/store/store.model.ts) |
+| Yêu cầu sau mua, thông báo, lịch sử kho | [operations.router.ts](../../server/src/modules/operations/operations.router.ts), [operations.models.ts](../../server/src/modules/operations/operations.models.ts) |
+| Ghi nhật ký quản trị, truy vấn nhật ký | [audit.service.ts](../../server/src/modules/operations/audit.service.ts), [audit.router.ts](../../server/src/modules/operations/audit.router.ts) |
+| Nội dung cửa hàng và cách tính phí giao hàng | [store.router.ts](../../server/src/modules/store/store.router.ts), [store.model.ts](../../server/src/modules/store/store.model.ts) |
 
 ## 7. Bốn ví dụ tìm đúng chỗ để sửa
 
@@ -256,11 +257,11 @@ Mở `client/src/Home.tsx`, tìm `Chọn thiết bị.` hoặc đoạn `<p>` nga
 
 ### B. Đổi logo chữ hoặc menu
 
-Mở `client/src/App.tsx`, tìm `wordmark-name` hoặc `header-links`. Logo chữ có ở cả header và footer. Màu/kích thước tìm `.wordmark` trong `storefront.css`. Trường tên cửa hàng trong trang quản trị hiện không tự thay thế toàn bộ chữ thương hiệu viết sẵn trong React.
+Chỉnh logo ở [BrandLogo](../../client/src/BrandLogo.tsx), menu ở [SiteHeader](../../client/src/layout/SiteHeader.tsx) và chân trang ở [SiteFooter](../../client/src/layout/SiteFooter.tsx). Tên trong trang quản trị chỉ thay đổi các phần sử dụng dữ liệu cấu hình cửa hàng.
 
 ### C. Thêm một trường dữ liệu sản phẩm mới
 
-Ví dụ muốn thêm trường mới ngoài các trường đã có: bắt đầu ở `product.model.ts`, kiểm tra/cho phép đầu vào trong controller hoặc `product-details.ts`, cập nhật kiểu của service nếu cần; sau đó thêm kiểu ở `client/src/types.ts`, ô nhập ở `Admin.tsx` và chỗ hiển thị ở `ProductDetails.tsx`. Cuối cùng kiểm tra lưu/đọc/sửa/xóa giá trị. Chỉ thêm input frontend thì backend có thể bỏ qua trường đó.
+Ví dụ muốn thêm trường mới ngoài các trường đã có: bắt đầu ở `product.model.ts`, kiểm tra/cho phép đầu vào trong controller hoặc `product-details.ts`, cập nhật kiểu của service nếu cần; sau đó thêm kiểu ở `client/src/types.ts`, ô nhập ở `admin/resourceFields.ts` và chỗ hiển thị ở `ProductDetails.tsx`. Cuối cùng kiểm tra lưu/đọc/sửa/xóa giá trị. Chỉ thêm input frontend thì backend có thể bỏ qua trường đó.
 
 Nếu đó chỉ là một thông số như RAM hoặc dung lượng SSD, bạn đã có bảng thông số linh hoạt; nhập trên quản trị thường không cần thêm cột mới vào model.
 
@@ -268,11 +269,11 @@ Nếu đó chỉ là một thông số như RAM hoặc dung lượng SSD, bạn 
 
 Đổi số tiền phí cố định/ngưỡng miễn phí: dùng **Quản trị → Cửa hàng**. Chỉ khi muốn đổi công thức nghiệp vụ mới mở `store.model.ts` và kiểm tra cả `quote.service.ts`, `order.service.ts`. Đổi chữ tổng tiền trên frontend không thay được số tiền backend chấp nhận.
 
-Thay tiến trình vận chuyển cần xem `shipping.types.ts` và `shipping.service.ts`, sau đó cập nhật lựa chọn trạng thái trong `Admin.tsx` và nhãn trong `api.ts`. Không tự sửa trạng thái đơn trong MongoDB để vượt quy tắc; tồn kho, thanh toán và vận đơn cần nhất quán.
+Thay tiến trình vận chuyển cần xem `shipping.types.ts` và `shipping.service.ts`, sau đó cập nhật lựa chọn trạng thái trong `admin/ResourceActions.tsx` và nhãn trong `api.ts`. Không tự sửa trạng thái đơn trong MongoDB để vượt quy tắc; tồn kho, thanh toán và vận đơn cần nhất quán.
 
 ## 8. Cấu hình
 
-Cấu hình thật nằm ở `server/.env`; [server/.env.example](server/.env.example) là mẫu để đối chiếu tên biến. Không ghi mật khẩu/khóa thật vào tài liệu hay source frontend.
+Cấu hình thật nằm ở `server/.env`; [server/.env.example](../../server/.env.example) là mẫu để đối chiếu tên biến. Không ghi mật khẩu/khóa thật vào tài liệu hay source frontend.
 
 | Biến | Tác dụng | Khi nào đụng tới? |
 | --- | --- | --- |
@@ -282,14 +283,14 @@ Cấu hình thật nằm ở `server/.env`; [server/.env.example](server/.env.ex
 | `JWT_ACCESS_SECRET` | Khóa ký token, tối thiểu 32 byte | Thiết lập ban đầu hoặc luân chuyển khóa; đổi khóa làm token đã ký không còn hợp lệ |
 | `PUBLIC_APP_URL` | Địa chỉ frontend dùng trong liên kết email và kiểm tra origin | Khi đổi địa chỉ web; production dùng HTTPS |
 | `CORS_ORIGINS` | Những origin frontend được phép đọc response khác origin | Khi tách frontend/API; điền đúng cả giao thức và cổng |
-| `MAIL_TRANSPORT` | `disabled` khi chưa có dịch vụ; hỗ trợ `smtp` cho Gmail demo và `resend` | Xem [GMAIL-SETUP.md](GMAIL-SETUP.md) để kết nối Gmail |
+| `MAIL_TRANSPORT` | `disabled` khi chưa có dịch vụ; hỗ trợ `smtp` cho Gmail demo và `resend` | Xem [GMAIL-SETUP.md](../integrations/GMAIL-SETUP.md) để kết nối Gmail |
 | `MAIL_FROM`, `RESEND_API_KEY` | Người gửi và khóa provider | Khi đã có sender/domain được xác minh |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Máy chủ, cổng, Gmail và mật khẩu ứng dụng; chỉ điền trong `server/.env` | Gmail demo dùng `smtp.gmail.com:465`; kiểm tra bằng `npm run config:check` và `npm run email:verify` |
 | `EMAIL_VERIFICATION_REQUIRED` | Có bắt xác minh email hay không | Development mặc định chưa bắt; production mặc định bắt |
 | `UPLOAD_DIRECTORY` | Nơi lưu file upload; mặc định `var/uploads` theo thư mục chạy server | Khi triển khai hoặc bố trí ổ lưu trữ bền vững |
 | `TRUSTED_PROXIES` | Proxy thật được tin cậy để xác định thông tin request | Khi hạ tầng có reverse proxy |
 
-Frontend chuyển `/api` đến backend qua [client/vite.config.ts](client/vite.config.ts). Biến `API_TARGET` đặt ở terminal chạy frontend dùng để đổi backend đích. `VITE_API_URL` được đọc trong `api.ts` nếu cần đặt API URL riêng; biến có tiền tố `VITE_` được đưa vào mã frontend nên không dùng để cất secret.
+Frontend chuyển `/api` đến backend qua [client/vite.config.ts](../../client/vite.config.ts). Biến `API_TARGET` đặt ở terminal chạy frontend dùng để đổi backend đích. `VITE_API_URL` được đọc trong `api.ts` nếu cần đặt API URL riêng; biến có tiền tố `VITE_` được đưa vào mã frontend nên không dùng để cất secret.
 
 Sau khi sửa `.env`, hãy dừng và chạy lại backend. Sau khi đổi biến môi trường của frontend, chạy lại Vite; bản đã build cần build lại để nhận biến `VITE_` mới.
 
@@ -332,7 +333,7 @@ npm run build
 npx playwright test
 ```
 
-`build` kiểm tra TypeScript và tạo `dist`; `test` kiểm tra tự động; Playwright kiểm tra luồng qua trình duyệt. E2E tự mở database/API demo riêng và preview cổng 4173; cần để trống cổng 5001/4173. Cấu hình trình duyệt mặc định là Edge trên Windows trong [playwright.config.ts](client/playwright.config.ts).
+`build` kiểm tra TypeScript và tạo `dist`; `test` kiểm tra tự động; Playwright kiểm tra luồng qua trình duyệt. E2E tự mở database/API demo riêng và preview cổng 4173; cần để trống cổng 5001/4173. Cấu hình trình duyệt mặc định là Edge trên Windows trong [playwright.config.ts](../../client/playwright.config.ts).
 
 `npm run preview` trong `client` xem bản đã build ở cổng 4173, không tự cập nhật theo mọi sửa đổi source như `dev`; muốn xem sửa mới phải build lại. Preview và việc chạy localhost chưa phải triển khai website ra Internet.
 
@@ -348,7 +349,7 @@ Sửa nhỏ một câu chữ/CSS: build và xem đúng trang/độ rộng màn h
 - Cất `.env`/khóa dịch vụ ở nơi riêng có kiểm soát truy cập. Không dán nội dung đó vào báo cáo hoặc đưa lên repository.
 - Trước thay đổi nghiệp vụ/dữ liệu lớn, dùng demo để thử. Các script như `apply-product-photos.ts` và `migrate-payments.ts` có thể thay đổi dữ liệu; đọc script và hướng dẫn của chúng trước, không coi chúng là lệnh chạy web hằng ngày.
 
-Chức năng chưa có hiện tại: thanh toán online/webhook ngân hàng, kết nối tự động hãng vận chuyển, hóa đơn điện tử, tự động hoàn tiền, lời mời nhân viên qua email và xác thực hai lớp. Chi tiết tại [COMPLETENESS.md](COMPLETENESS.md) và [STAFF-MANAGEMENT.md](STAFF-MANAGEMENT.md).
+Chức năng chưa có hiện tại: thanh toán online/webhook ngân hàng, kết nối tự động hãng vận chuyển, hóa đơn điện tử, tự động hoàn tiền, lời mời nhân viên qua email và xác thực hai lớp. Chi tiết tại [COMPLETENESS.md](../archive/COMPLETENESS.md) và [STAFF-MANAGEMENT.md](STAFF-MANAGEMENT.md).
 
 ## 12. Lộ trình tự làm quen
 

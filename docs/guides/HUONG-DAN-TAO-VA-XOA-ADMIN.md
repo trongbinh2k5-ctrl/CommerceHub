@@ -158,13 +158,13 @@ Nếu ở bất kỳ bước nào chưa xác minh được admin thay thế ho�
 
 | File | Phụ trách |
 | --- | --- |
-| [user.model.ts](server/src/modules/auth/user.model.ts) | Trường role, isActive, authVersion, passwordHash và yêu cầu đổi mật khẩu |
-| [auth.service.ts](server/src/modules/auth/auth.service.ts) | Đăng ký luôn CUSTOMER; mật khẩu được bcrypt trước khi lưu |
-| [staff-admin.router.ts](server/src/modules/auth/staff-admin.router.ts) | Tạo STAFF; chặn sửa ADMIN và tự sửa quyền/trạng thái |
-| [auth.middleware.ts](server/src/middlewares/auth.middleware.ts) | Kiểm tra tài khoản còn hoạt động, phiên bản token và phiên đăng nhập |
-| [account.service.ts](server/src/modules/auth/account.service.ts) | Login, refresh, đổi mật khẩu, xác minh email và thu hồi phiên |
-| [account.models.ts](server/src/modules/auth/account.models.ts) | Các collection loginsessions và accountchallenges |
-| [audit.service.ts](server/src/modules/operations/audit.service.ts) | Nhật ký và tham chiếu người thực hiện |
+| [user.model.ts](../../server/src/modules/auth/user.model.ts) | Trường role, isActive, authVersion, passwordHash và yêu cầu đổi mật khẩu |
+| [auth.service.ts](../../server/src/modules/auth/auth.service.ts) | Đăng ký luôn CUSTOMER; mật khẩu được bcrypt trước khi lưu |
+| [staff-admin.router.ts](../../server/src/modules/auth/staff-admin.router.ts) | Tạo STAFF; chặn sửa ADMIN và tự sửa quyền/trạng thái |
+| [auth.middleware.ts](../../server/src/middlewares/auth.middleware.ts) | Kiểm tra tài khoản còn hoạt động, phiên bản token và phiên đăng nhập |
+| [account.service.ts](../../server/src/modules/auth/account.service.ts) | Login, refresh, đổi mật khẩu, xác minh email và thu hồi phiên |
+| [account.models.ts](../../server/src/modules/auth/account.models.ts) | Các collection loginsessions và accountchallenges |
+| [audit.service.ts](../../server/src/modules/operations/audit.service.ts) | Nhật ký và tham chiếu người thực hiện |
 | [HUONG-DAN-TU-VAN-HANH.md](HUONG-DAN-TU-VAN-HANH.md) | Chạy web, cấu hình, sao lưu và bản đồ file |
 
 Không cần sửa `user.model.ts` hoặc bỏ kiểm tra trong middleware để tạo/xóa một tài khoản. File code định nghĩa quy tắc; document trong MongoDB mới là tài khoản cụ thể.

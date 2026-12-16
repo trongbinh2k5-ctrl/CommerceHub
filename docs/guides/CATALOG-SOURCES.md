@@ -36,9 +36,9 @@ Sản phẩm mới có `price: 0`, `stock: 0`. Frontend hiển thị **Liên h�
 
 ## Nhập lại và sao lưu
 
-Kế hoạch đầy đủ gồm SKU nội bộ, thông số, nguồn và URL ảnh gốc tại [researched-catalog-2026-11-07.json](server/data/researched-catalog-2026-11-07.json). Các SKU `CH-...` là mã quản lý nội bộ, không tự nhận là mã linh kiện của nhà sản xuất. Mã hãng được ghi ở trường model khi xác định được.
+Kế hoạch đầy đủ gồm SKU nội bộ, thông số, nguồn và URL ảnh gốc tại [researched-catalog-2026-11-07.json](../../server/data/researched-catalog-2026-11-07.json). Các SKU `CH-...` là mã quản lý nội bộ, không tự nhận là mã linh kiện của nhà sản xuất. Mã hãng được ghi ở trường model khi xác định được.
 
-Script [import-researched-catalog.ts](server/src/scripts/import-researched-catalog.ts) kiểm tra tệp ảnh, đọc kế hoạch và mặc định chỉ xem trước. Chạy từ thư mục `server`:
+Script [import-researched-catalog.ts](../../server/src/scripts/import-researched-catalog.ts) kiểm tra tệp ảnh, đọc kế hoạch và mặc định chỉ xem trước. Chạy từ thư mục `server`:
 
 ```powershell
 npx tsx src/scripts/import-researched-catalog.ts

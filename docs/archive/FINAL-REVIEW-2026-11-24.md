@@ -46,7 +46,7 @@ Hai điểm yếu ứng dụng lịch sử:
 1. **Phiên được cấp từ lần kiểm tra mật khẩu đã cũ:** reset mật khẩu chen giữa xác minh mật khẩu và tạo phiên. Sửa bằng đối chiếu `authVersion` gắn với lần xác minh, kết hợp thu hồi phiên. Xem `server/tests/security-auth-race.test.ts`.
 2. **Guard XLSX tin kích thước ZIP do file tự khai:** sửa bằng đối chiếu cấu trúc ZIP và giải nén có giới hạn trước ExcelJS. Xem `server/tests/security-xlsx.test.ts`.
 
-Bảy advisory thư viện không có nghĩa đã có bảy đường khai thác thành công trên website. Chi tiết lịch sử, điều kiện khai thác và bản vá: [SECURITY-STUDY.md](SECURITY-STUDY.md). Không có kết luận rằng website không còn mọi lỗ hổng; đây là rà mã và kiểm thử dự án, chưa phải pentest độc lập môi trường triển khai.
+Bảy advisory thư viện không có nghĩa đã có bảy đường khai thác thành công trên website. Chi tiết lịch sử, điều kiện khai thác và bản vá: [SECURITY-STUDY.md](../guides/SECURITY-STUDY.md). Không có kết luận rằng website không còn mọi lỗ hổng; đây là rà mã và kiểm thử dự án, chưa phải pentest độc lập môi trường triển khai.
 
 ## Những tình huống nghiệp vụ đã có kiểm thử bảo vệ
 
@@ -90,13 +90,13 @@ Doanh thu hiện trừ khoản hoàn theo ngày thu tiền gốc UTC. Đây là 
 
 ## File chứng cứ và cách chạy lại
 
-- [Backend cuối](qa/final-review-backend.log)
-- [Audit dependency server](qa/final-review-server-deps.json), [client](qa/final-review-client-deps.json)
-- [Quét mẫu bí mật](qa/final-review-source-patterns.json)
-- [Bằng chứng tìm kiếm trước sửa](qa/final-review-search-before.log)
-- [Bộ trình duyệt cuối](qa/final-review-browser.log)
-- [Hướng dẫn hoàn tiền](REFUND-GUIDE.md)
-- [Ôn phỏng vấn theo mã nguồn](INTERVIEW-GUIDE.md)
+- Backend cuối (`qa/final-review-backend.log`)
+- Audit dependency server (`qa/final-review-server-deps.json`), client (`qa/final-review-client-deps.json`)
+- Quét mẫu bí mật (`qa/final-review-source-patterns.json`)
+- Bằng chứng tìm kiếm trước sửa (`qa/final-review-search-before.log`)
+- Bộ trình duyệt cuối (`qa/final-review-browser.log`)
+- [Hướng dẫn hoàn tiền](../guides/REFUND-GUIDE.md)
+- [Ôn phỏng vấn theo mã nguồn](../guides/INTERVIEW-GUIDE.md)
 
 Trong `server`: `npm test`, `npm run build`, `npm audit --json`, `npm run config:check`.
 

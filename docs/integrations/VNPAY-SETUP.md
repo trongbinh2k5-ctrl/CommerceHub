@@ -34,7 +34,7 @@ VNPAY_HASH_SECRET=<khóa sandbox của bạn>
 VNPAY_RETURN_URL=http://127.0.0.1:5173/payments/vnpay/return
 ```
 
-Không để dấu `< >` trong giá trị thực. Không thay JWT, MongoDB hay SMTP đang dùng. Các tên biến đã có mẫu trong [server/.env.example](server/.env.example). Chưa muốn bật thì để `VNPAY_ENABLED=false`.
+Không để dấu `< >` trong giá trị thực. Không thay JWT, MongoDB hay SMTP đang dùng. Các tên biến đã có mẫu trong [server/.env.example](../../server/.env.example). Chưa muốn bật thì để `VNPAY_ENABLED=false`.
 
 Trong terminal backend:
 
@@ -83,16 +83,16 @@ Tham khảo: [PAY và IPN](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay
 
 | File | Vai trò |
 |---|---|
-| [vnpay.config.ts](server/src/modules/payments/vnpay.config.ts) | Đọc cấu hình, ký/xác minh HMAC, giờ GMT+7, cố định endpoint sandbox |
-| [vnpay.model.ts](server/src/modules/payments/vnpay.model.ts) | Lưu lịch sử từng lần thử thanh toán |
-| [vnpay.service.ts](server/src/modules/payments/vnpay.service.ts) | Tạo URL, xử lý IPN, truy vấn QUERYDR, transaction chống xử lý trùng |
-| [vnpay.router.ts](server/src/modules/payments/vnpay.router.ts) | API options, IPN, kết quả theo owner, tạo và truy vấn thanh toán |
-| [order.service.ts](server/src/modules/orders/order.service.ts) | Chọn phương thức, chặn xác nhận đơn chưa trả tiền và hủy khi chờ đối soát |
-| [checkout-idempotency.ts](server/src/modules/orders/checkout-idempotency.ts) | Tính cả paymentMethod vào dấu vân tay đặt hàng |
-| [Account.tsx](client/src/Account.tsx) | Chọn phương thức tại checkout và hiển thị trong đơn |
-| [Vnpay.tsx](client/src/Vnpay.tsx) | Chuyển sang cổng, trang kết quả, nút truy vấn lại |
-| [vnpay.test.ts](server/tests/vnpay.test.ts) | Kiểm thử backend/database tạm và giả lập QUERYDR |
-| [vnpay.spec.ts](client/payment-e2e/vnpay.spec.ts) | Trình duyệt đặt đơn thật trên database tạm, chặn trang cổng ngoài và gửi IPN ký bằng khóa giả |
+| [vnpay.config.ts](../../server/src/modules/payments/vnpay.config.ts) | Đọc cấu hình, ký/xác minh HMAC, giờ GMT+7, cố định endpoint sandbox |
+| [vnpay.model.ts](../../server/src/modules/payments/vnpay.model.ts) | Lưu lịch sử từng lần thử thanh toán |
+| [vnpay.service.ts](../../server/src/modules/payments/vnpay.service.ts) | Tạo URL, xử lý IPN, truy vấn QUERYDR, transaction chống xử lý trùng |
+| [vnpay.router.ts](../../server/src/modules/payments/vnpay.router.ts) | API options, IPN, kết quả theo owner, tạo và truy vấn thanh toán |
+| [order.service.ts](../../server/src/modules/orders/order.service.ts) | Chọn phương thức, chặn xác nhận đơn chưa trả tiền và hủy khi chờ đối soát |
+| [checkout-idempotency.ts](../../server/src/modules/orders/checkout-idempotency.ts) | Tính cả paymentMethod vào dấu vân tay đặt hàng |
+| [Account.tsx](../../client/src/Account.tsx) | Chọn phương thức tại checkout và hiển thị trong đơn |
+| [Vnpay.tsx](../../client/src/Vnpay.tsx) | Chuyển sang cổng, trang kết quả, nút truy vấn lại |
+| [vnpay.test.ts](../../server/tests/vnpay.test.ts) | Kiểm thử backend/database tạm và giả lập QUERYDR |
+| `vnpay.spec.ts` (đã lưu trong lịch sử Git) | Bộ kiểm thử trình duyệt cũ. Xem [kiểm thử VNPAY phía máy chủ](../../server/tests/vnpay.test.ts) còn dùng trong dự án. |
 
 Chạy lại kiểm thử chuyên biệt:
 
@@ -119,6 +119,6 @@ Các kiểm thử không chuyển tiền, không gọi ngân hàng thật và kh
 | Playwright VNPAY riêng | 1/1 đạt; trang cổng được intercept và IPN giả lập có chữ ký |
 | Build backend / frontend | Đạt |
 
-Log backend: [qa/vnpay-backend-tests.log](qa/vnpay-backend-tests.log). Ảnh kiểm tra điện thoại: [checkout](client/qa/vnpay/checkout-mobile.png), [chờ xác nhận](client/qa/vnpay/return-pending.png), [đã thanh toán](client/qa/vnpay/order-paid-mobile.png).
+Log backend: qa/vnpay-backend-tests.log (`qa/vnpay-backend-tests.log`). Ảnh kiểm tra điện thoại: checkout (`client/qa/vnpay/checkout-mobile.png`), chờ xác nhận (`client/qa/vnpay/return-pending.png`), đã thanh toán (`client/qa/vnpay/order-paid-mobile.png`).
 
 Đã kiểm chứng chữ ký sai, sửa số tiền, terminal sai, truy cập chéo tài khoản, giả thành công trên return, thông báo lặp/đồng thời, giao dịch hết hạn, QUERYDR có chữ ký sai/đúng, giao hàng sau trả tiền và hoàn hàng giữ trạng thái tiền để đối soát riêng. Đây là kiểm thử mã tích hợp với dữ liệu giả; chưa phải nghiệm thu giao dịch trực tiếp trên merchant sandbox của bạn.

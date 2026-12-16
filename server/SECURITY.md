@@ -6,7 +6,7 @@ Cập nhật 06/11/2026.
 
 - Admin tạo/cấp lại mật khẩu nhân viên phải nhập lại mật khẩu hiện tại; giới hạn riêng 10 yêu cầu/IP/15 phút cho mỗi endpoint cấp. Mật khẩu tạm ngẫu nhiên có hạn 24 giờ, bcrypt, chỉ trả ở phản hồi cấp; không lưu rõ hoặc ghi vào nhật ký. STAFF/ADMIN đổi/reset mật khẩu dùng tối thiểu 10 ký tự.
 - `mustChangePassword` được kiểm tra tại middleware xác thực: chỉ cho đọc tài khoản và đổi mật khẩu trong giai đoạn thiết lập; không chỉ ẩn nút ở frontend. Hết hạn mật khẩu tạm bị chặn cả đăng nhập, refresh và đổi mật khẩu qua phiên tạm. Reset bằng token email hợp lệ vẫn là luồng khôi phục riêng.
-- Quản lý quyền/trạng thái, cấp lại mật khẩu và đổi mật khẩu thu hồi phiên/challenge cũ. Nhật ký cho các thao tác quan trọng được ghi trong cùng transaction; lỗi audit làm hoàn tác nghiệp vụ. Nhật ký chỉ đọc bởi ADMIN; không có API sửa/xóa. Chi tiết phạm vi trong [STAFF-MANAGEMENT.md](../STAFF-MANAGEMENT.md).
+- Quản lý quyền/trạng thái, cấp lại mật khẩu và đổi mật khẩu thu hồi phiên/challenge cũ. Nhật ký cho các thao tác quan trọng được ghi trong cùng transaction; lỗi audit làm hoàn tác nghiệp vụ. Nhật ký chỉ đọc bởi ADMIN; không có API sửa/xóa. Chi tiết phạm vi trong [STAFF-MANAGEMENT.md](../docs/guides/STAFF-MANAGEMENT.md).
 
 - Helmet: CSP, chống MIME sniffing, hạn chế nhúng trang và các security header mặc định; ẩn `X-Powered-By`. HSTS bật khi `NODE_ENV=production`.
 - CORS: chỉ cấp quyền đọc response trong trình duyệt cho origin có trong `CORS_ORIGINS`, có credentials để dùng refresh cookie; không dùng wildcard. CORS không thay thế xác thực và không ngăn client ngoài trình duyệt gửi request.

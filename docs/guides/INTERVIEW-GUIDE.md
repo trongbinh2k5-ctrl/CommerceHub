@@ -1,6 +1,6 @@
 # Ôn phỏng vấn dự án BerylCore
 
-Mục tiêu là tự giải thích được quyết định thiết kế, đọc được đoạn mã tương ứng và xử lý được câu hỏi thay đổi yêu cầu. Ưu tiên hiểu luồng tiền, tồn kho và quyền truy cập trước khi học thêm tính năng. Bản kiểm tra hiện tại và giới hạn vận hành ở [FINAL-REVIEW-2026-11-24.md](FINAL-REVIEW-2026-11-24.md).
+Mục tiêu là tự giải thích được quyết định thiết kế, đọc được đoạn mã tương ứng và xử lý được câu hỏi thay đổi yêu cầu. Ưu tiên hiểu luồng tiền, tồn kho và quyền truy cập trước khi học thêm tính năng. Bản kiểm tra hiện tại và giới hạn vận hành ở [FINAL-REVIEW-2026-11-24.md](../archive/FINAL-REVIEW-2026-11-24.md).
 
 ## Giới thiệu dự án trong khoảng một phút
 

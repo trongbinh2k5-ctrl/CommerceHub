@@ -1,5 +1,7 @@
 # Đưa BerylCore lên Render miễn phí
 
+> Hướng dẫn này mô tả phương án chạy cả giao diện và API trên Render. Bản công khai hiện dùng [Vercel cho giao diện](../../client/vercel.json) và Render cho API. Xem [kiến trúc hiện tại](../../README.md).
+
 Frontend và API dùng chung một dịch vụ Node.js, một địa chỉ HTTPS. Database dùng MongoDB Atlas đang có; ảnh tải lên lưu trong GridFS của cùng database. Bản Render dùng **Gmail API qua Google Cloud OAuth**, gửi thư bằng Gmail của cửa hàng trên HTTPS.
 
 ## 1 Chuẩn bị Render và Google Cloud
@@ -119,7 +121,7 @@ Thêm `GHN_ENV=staging`, `GHN_TOKEN`, `GHN_SHOP_ID`, sau đó `GHN_ENABLED=true`
 - Render Free chặn SMTP 25/465/587 và không có persistent disk. Vì vậy bản này dùng email qua HTTPS và lưu ảnh vào Atlas.
 - Giữ `EMAIL_VERIFICATION_REQUIRED=true`; không tắt xác minh chỉ để che lỗi gửi mail.
 - Auto-deploy tắt trong Blueprint. Khi muốn cập nhật, push đúng nhánh rồi chọn Manual Deploy → Deploy latest commit; đừng bấm Clear build cache nếu không có lỗi cần xử lý.
-- Bản demo CV chưa thay cho hệ thống bán hàng production. Hạn giữ tồn kho, vận chuyển thực tế, đối soát và hoàn tiền tự động vẫn theo giới hạn đã ghi trong [tổng kiểm tra](FINAL-REVIEW-2026-11-24.md).
+- Bản demo CV chưa thay cho hệ thống bán hàng production. Hạn giữ tồn kho, vận chuyển thực tế, đối soát và hoàn tiền tự động vẫn theo giới hạn đã ghi trong [tổng kiểm tra](../archive/FINAL-REVIEW-2026-11-24.md).
 
 ## 9 File đã chuẩn bị
 

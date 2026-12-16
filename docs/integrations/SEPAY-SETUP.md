@@ -33,7 +33,7 @@ Có thể tự tạo khóa IPN bằng terminal, rồi lưu trực tiếp vào `.
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Chưa muốn bật thì để `SEPAY_ENABLED=false`; COD vẫn dùng được. Mẫu cấu hình: [server/.env.example](server/.env.example).
+Chưa muốn bật thì để `SEPAY_ENABLED=false`; COD vẫn dùng được. Mẫu cấu hình: [server/.env.example](../../server/.env.example).
 
 ## 3. Các địa chỉ cần phân biệt
 
@@ -97,16 +97,16 @@ npm run dev
 
 | File | Nội dung |
 |---|---|
-| [sepay.config.ts](server/src/modules/payments/sepay.config.ts) | Cấu hình sandbox, SDK ký form, kiểm tra khóa IPN và tiền |
-| [sepay.model.ts](server/src/modules/payments/sepay.model.ts) | Collection `sepayattempts`, lịch sử invoice và ID giao dịch duy nhất |
-| [sepay.service.ts](server/src/modules/payments/sepay.service.ts) | Tạo thanh toán, nhận kết quả, truy vấn, dừng thanh toán |
-| [sepay.router.ts](server/src/modules/payments/sepay.router.ts) | API và giới hạn thao tác theo khách hàng |
-| [order.service.ts](server/src/modules/orders/order.service.ts) | Tạo đơn SEPAY, chặn hủy khi chờ/confirm khi chưa trả tiền |
-| [shipping.service.ts](server/src/modules/shipping/shipping.service.ts) | Chấp nhận online đã PAID và COD đang chờ thu |
-| [Sepay.tsx](client/src/Sepay.tsx) | Gửi form POST, nút truy vấn/dừng, trang kết quả |
-| [Account.tsx](client/src/Account.tsx) | Chọn SePay khi checkout và hiển thị trong đơn |
-| [sepay.test.ts](server/tests/sepay.test.ts) | Kiểm thử với database tạm, giả lập API SePay |
-| [sepay.spec.ts](client/payment-e2e/sepay.spec.ts) | Trình duyệt đặt đơn, POST sang cổng giả lập và IPN xác thực |
+| [sepay.config.ts](../../server/src/modules/payments/sepay.config.ts) | Cấu hình sandbox, SDK ký form, kiểm tra khóa IPN và tiền |
+| [sepay.model.ts](../../server/src/modules/payments/sepay.model.ts) | Collection `sepayattempts`, lịch sử invoice và ID giao dịch duy nhất |
+| [sepay.service.ts](../../server/src/modules/payments/sepay.service.ts) | Tạo thanh toán, nhận kết quả, truy vấn, dừng thanh toán |
+| [sepay.router.ts](../../server/src/modules/payments/sepay.router.ts) | API và giới hạn thao tác theo khách hàng |
+| [order.service.ts](../../server/src/modules/orders/order.service.ts) | Tạo đơn SEPAY, chặn hủy khi chờ/confirm khi chưa trả tiền |
+| [shipping.service.ts](../../server/src/modules/shipping/shipping.service.ts) | Chấp nhận online đã PAID và COD đang chờ thu |
+| [Sepay.tsx](../../client/src/Sepay.tsx) | Gửi form POST, nút truy vấn/dừng, trang kết quả |
+| [Account.tsx](../../client/src/Account.tsx) | Chọn SePay khi checkout và hiển thị trong đơn |
+| [sepay.test.ts](../../server/tests/sepay.test.ts) | Kiểm thử với database tạm, giả lập API SePay |
+| [sepay.spec.ts](../../client/payment-e2e/sepay.spec.ts) | Trình duyệt đặt đơn, POST sang cổng giả lập và IPN xác thực |
 
 Tự chạy kiểm thử:
 
@@ -137,6 +137,6 @@ Các kiểm thử dùng MongoDB tạm và khóa giả, không chuyển tiền th
 
 Kiểm thử SePay riêng chặn request tới cổng bên ngoài bằng trang giả lập, xác nhận form POST có chữ ký, và gửi IPN bằng khóa giả trên database tạm. Các ca backend giả lập API SePay khi truy vấn/hủy. Chưa gọi thanh toán trực tiếp bằng merchant thật của bạn và không phát sinh tiền thật.
 
-Ảnh đã kiểm tra trên điện thoại: [checkout](client/qa/sepay/checkout-mobile.png), [chờ xác nhận](client/qa/sepay/return-pending.png), [đã trả tiền](client/qa/sepay/order-paid-mobile.png).
+Ảnh đã kiểm tra trên điện thoại: checkout (`client/qa/sepay/checkout-mobile.png`), chờ xác nhận (`client/qa/sepay/return-pending.png`), đã trả tiền (`client/qa/sepay/order-paid-mobile.png`).
 
-Bản sửa sau phản hồi lỗi: [SEPAY-FIX-2026-11-19.md](SEPAY-FIX-2026-11-19.md). Bổ sung kiểm tra đơn chưa thanh toán tại 1280/390/320px, thông báo lỗi mở cổng, thứ tự ký theo tài liệu checkout và chế độ không gửi callback localhost.
+Bản sửa sau phản hồi lỗi: [SEPAY-FIX-2026-11-19.md](../archive/SEPAY-FIX-2026-11-19.md). Bổ sung kiểm tra đơn chưa thanh toán tại 1280/390/320px, thông báo lỗi mở cổng, thứ tự ký theo tài liệu checkout và chế độ không gửi callback localhost.

@@ -37,7 +37,7 @@ Không cấp lại mật khẩu qua chức năng này cho CUSTOMER, ADMIN hoặc
 - Không được khóa/đổi quyền chính mình hoặc sửa tài khoản ADMIN bằng công cụ quản lý nhân viên. Không thay đổi tự động mật khẩu hay quyền của admin/nhân viên đang tồn tại khi triển khai bản cập nhật.
 - STAFF và ADMIN có thể mở trang **Tài khoản** để tự sửa hồ sơ, đổi mật khẩu/email và quản lý phiên đăng nhập sau khi hoàn tất thiết lập. Mật khẩu mới STAFF/ADMIN tối thiểu 10 ký tự.
 - Backend kiểm tra `mustChangePassword` ở mọi route cần xác thực. Phiên đang thiết lập chỉ được đọc `/api/auth/me`, đổi mật khẩu, làm mới phiên hoặc đăng xuất; không thể sửa hồ sơ, đổi email, quản lý sản phẩm/kho/đơn hàng bằng cách gọi API trực tiếp.
-- Yêu cầu xác minh email toàn hệ thống vẫn được giữ. Khi bật `EMAIL_VERIFICATION_REQUIRED=true`, tài khoản chưa xác minh được hoàn tất bước mật khẩu nhưng phải xác minh email trước khi dùng chức năng vận hành. Không tự đánh dấu email của nhân viên là đã xác minh. Development hiện cho phép chưa xác minh; production cần kết nối dịch vụ email theo [COMPLETENESS.md](COMPLETENESS.md).
+- Yêu cầu xác minh email toàn hệ thống vẫn được giữ. Khi bật `EMAIL_VERIFICATION_REQUIRED=true`, tài khoản chưa xác minh được hoàn tất bước mật khẩu nhưng phải xác minh email trước khi dùng chức năng vận hành. Không tự đánh dấu email của nhân viên là đã xác minh. Development hiện cho phép chưa xác minh; production cần kết nối dịch vụ email theo [COMPLETENESS.md](../archive/COMPLETENESS.md).
 
 ## Nhật ký quản trị
 

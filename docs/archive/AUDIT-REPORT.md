@@ -6,7 +6,7 @@ Cập nhật kiểm tra nghiệp vụ: **04/11/2026**. Các mục thiết kế b
 
 ## Quản lý nhân viên — 06/11/2026
 
-Đã bổ sung admin tạo nhân viên trực tiếp, mật khẩu tạm ngẫu nhiên có hạn 24 giờ, xác nhận mật khẩu admin khi cấp/cấp lại, chặn nghiệp vụ ở backend đến khi đổi mật khẩu riêng, thu hồi các phiên cũ và nhật ký quản trị theo giao dịch. STAFF/ADMIN có trang tự quản lý hồ sơ, mật khẩu và phiên đăng nhập. Quy trình, giới hạn và phạm vi nhật ký tại [STAFF-MANAGEMENT.md](STAFF-MANAGEMENT.md).
+Đã bổ sung admin tạo nhân viên trực tiếp, mật khẩu tạm ngẫu nhiên có hạn 24 giờ, xác nhận mật khẩu admin khi cấp/cấp lại, chặn nghiệp vụ ở backend đến khi đổi mật khẩu riêng, thu hồi các phiên cũ và nhật ký quản trị theo giao dịch. STAFF/ADMIN có trang tự quản lý hồ sơ, mật khẩu và phiên đăng nhập. Quy trình, giới hạn và phạm vi nhật ký tại [STAFF-MANAGEMENT.md](../guides/STAFF-MANAGEMENT.md).
 
 Kết quả mới nhất: build backend/frontend thành công, **189/189 ca backend, 17/17 ca frontend và 20/20 ca E2E Edge đạt**. Đã kiểm tra lỗi audit làm hoàn tác tạo nhân viên/điều chỉnh kho/đổi mật khẩu, mật khẩu tạm hết hạn, gọi API bỏ qua màn hình thiết lập, thu hồi token, quyền đọc nhật ký và xác nhận COD đồng thời. Chỉ dùng database tạm cho kiểm thử ghi; tài khoản thật được giữ nguyên.
 
@@ -29,7 +29,7 @@ Danh mục đổi thành dải liên kết gọn thay ô rộng toàn hàng. Th�
 
 Sau thiết kế lại: build và **13/13 unit test frontend** đạt; **16/16 E2E đầy đủ** đạt. Bộ 16 E2E cũng đã chạy lại thành công sau lượt tinh chỉnh header, chữ, ảnh và nút. Kiểm tra chỉ đọc storefront thật **1/1 đạt**. Đã xem ảnh chụp cửa hàng thật desktop/mobile và các màn hình quản trị, giỏ hàng, đăng nhập, dialog. Kiểm tra bố cục công khai bao gồm 320, 390, 768, 1101, 1180 và 1280px; có thêm kiểm tra header khách hàng ở 1101px. Phạm vi trình duyệt là Edge. Lượt này sửa Home/App/Store, thành phần ảnh/thẻ sản phẩm và stylesheet; backend/database không thay đổi.
 
-Ảnh cửa hàng thật: [desktop](client/qa/redesign/live-home-desktop.png), [mobile](client/qa/redesign/live-home-mobile.png). Ảnh quản trị dùng database demo tạm: [thiết bị](client/qa/visual/admin-products-1280.png), [tổng quan](client/qa/visual/admin-overview-1280.png). Tổng quan trong kiểm tra bố cục dùng response dựng sẵn để giữ tình huống biểu đồ chỉ có một ngày dữ liệu; kiểm thử nghiệp vụ tiếp tục dùng API/database tạm thật.
+Ảnh cửa hàng thật: desktop (`client/qa/redesign/live-home-desktop.png`), mobile (`client/qa/redesign/live-home-mobile.png`). Ảnh quản trị dùng database demo tạm: thiết bị (`client/qa/visual/admin-products-1280.png`), tổng quan (`client/qa/visual/admin-overview-1280.png`). Tổng quan trong kiểm tra bố cục dùng response dựng sẵn để giữ tình huống biểu đồ chỉ có một ngày dữ liệu; kiểm thử nghiệp vụ tiếp tục dùng API/database tạm thật.
 
 ## Lịch sử cập nhật ảnh web và typography
 
@@ -44,7 +44,7 @@ Sau khi người dùng giao chọn model cho các tên laptop thử, đã chuẩ
 
 Phông hiện tại đã đổi từ Be Vietnam Pro sang **Inter**, đóng gói đầy đủ tiếng Việt; body 400, nhãn 500, tiêu đề/giá 600, logo 700. Đã bỏ trộn serif trong nội dung, giãn chữ âm, các chữ nhỏ dưới 13px, khẩu hiệu in hoa/tiếng Anh và các khối quảng bá lặp. Trang chủ tập trung vào tiêu đề rõ, danh mục, sản phẩm và thông tin mua hàng. Các phần ghi Be Vietnam Pro/ảnh minh họa bên dưới là lịch sử những lượt trước.
 
-Build frontend/backend đạt; 13 unit test frontend và **16/16 E2E đạt** sau thay đổi. Bộ chụp storefront thật xác nhận ảnh và bố cục desktop/mobile, ảnh mới tại [desktop](client/qa/redesign/live-home-desktop.png) và [mobile](client/qa/redesign/live-home-mobile.png). Nguồn ảnh đầy đủ tại [ASSETS.md](client/ASSETS.md).
+Build frontend/backend đạt; 13 unit test frontend và **16/16 E2E đạt** sau thay đổi. Bộ chụp storefront thật xác nhận ảnh và bố cục desktop/mobile, ảnh mới tại desktop (`client/qa/redesign/live-home-desktop.png`) và mobile (`client/qa/redesign/live-home-mobile.png`). Nguồn ảnh đầy đủ tại [ASSETS.md](../../client/ASSETS.md).
 
 ## Lịch sử điều chỉnh storefront và ảnh theo dữ liệu thật
 
@@ -52,11 +52,11 @@ Kiểm tra cửa hàng đang chạy tại cổng 5173 xác nhận **4/4 sản ph
 
 Đã thay trang chủ tai nghe bằng hình chiến dịch laptop, nền mực đen/cobalt, ô sản phẩm lấy từ API và ưu tiên sản phẩm còn hàng, danh mục tự co theo số lượng thực tế, thẻ sản phẩm có khung ảnh đồng nhất và giá/trạng thái rõ hơn. Trang mobile rút gọn phần chữ phụ để hình xuất hiện sớm hơn. Tên, giá và tồn kho của dữ liệu thật giữ nguyên.
 
-Khi chưa có URL ảnh, nhóm laptop/CPU dùng ảnh AI minh họa có nhãn **“Ảnh minh họa”**, cả ở thẻ và chi tiết; ảnh thật đã nhập vẫn có ưu tiên. Không ghi ảnh AI vào database và không khẳng định chúng là ảnh của model/SKU đang bán. Nhóm chưa xác định vẫn dùng placeholder. Bộ hình cuối và prompt image_gen tích hợp được lưu trong [client/ASSETS.md](client/ASSETS.md).
+Khi chưa có URL ảnh, nhóm laptop/CPU dùng ảnh AI minh họa có nhãn **“Ảnh minh họa”**, cả ở thẻ và chi tiết; ảnh thật đã nhập vẫn có ưu tiên. Không ghi ảnh AI vào database và không khẳng định chúng là ảnh của model/SKU đang bán. Nhóm chưa xác định vẫn dùng placeholder. Bộ hình cuối và prompt image_gen tích hợp được lưu trong [client/ASSETS.md](../../client/ASSETS.md).
 
 Trang quản trị có thumbnail/nhãn “Chưa có ảnh”, bộ lọc ảnh thiếu trên trang hiện tại và preview URL trước khi lưu; preview không tải URL sai định dạng hoặc chứa credentials. Chưa có API upload file.
 
-Đã kiểm tra **chỉ đọc** trực tiếp cửa hàng thật, ảnh tải thành công và không tràn ngang ở desktop/mobile: [desktop](client/qa/redesign/live-home-desktop.png), [mobile](client/qa/redesign/live-home-mobile.png), [chi tiết sản phẩm](client/qa/redesign/live-product-desktop.png). Bản build, 13 unit test và **16/16 E2E** đều đạt; kiểm tra storefront thật riêng cũng đạt. E2E thêm tình huống phân biệt ảnh minh họa với ảnh đã nhập và kiểm tra preview/xóa URL nháp mà không lưu dữ liệu.
+Đã kiểm tra **chỉ đọc** trực tiếp cửa hàng thật, ảnh tải thành công và không tràn ngang ở desktop/mobile: desktop (`client/qa/redesign/live-home-desktop.png`), mobile (`client/qa/redesign/live-home-mobile.png`), chi tiết sản phẩm (`client/qa/redesign/live-product-desktop.png`). Bản build, 13 unit test và **16/16 E2E** đều đạt; kiểm tra storefront thật riêng cũng đạt. E2E thêm tình huống phân biệt ảnh minh họa với ảnh đã nhập và kiểm tra preview/xóa URL nháp mà không lưu dữ liệu.
 
 ## Rà soát giao diện bổ sung
 
@@ -72,7 +72,7 @@ Sau phản hồi về phông chữ, đã kiểm tra riêng phần hiển thị v
 
 Kiểm tra phông đã chặn truy cập Google Fonts, tải đủ các weight tiếng Việt, và dùng dữ liệu font thực sự được trình duyệt render để xác nhận Be Vietnam Pro được sử dụng. Kiểm tra bố cục ở **320, 390, 768 và 1280px**, gồm trang chủ, catalogue, chi tiết sản phẩm, đăng nhập/đăng ký, câu chuyện, giỏ hàng, checkout, tài khoản, đơn hàng, địa chỉ, dialog đánh giá và 8 mục quản trị. Các kiểm tra mobile xác minh không tràn ngang toàn trang; bảng có cuộn ngang riêng.
 
-Ảnh sau sửa: [desktop](client/qa/visual/home-1280.png), [mobile](client/qa/visual/home-390.png), [chi tiết sản phẩm](client/qa/visual/product-390.png), [quản trị 320px](client/qa/visual/admin-products-320.png). Các dữ liệu dài ở tài khoản/checkout được dựng riêng cho kiểm tra bố cục; các luồng API thật tiếp tục được kiểm tra trong bộ E2E ban đầu.
+Ảnh sau sửa: desktop (`client/qa/visual/home-1280.png`), mobile (`client/qa/visual/home-390.png`), chi tiết sản phẩm (`client/qa/visual/product-390.png`), quản trị 320px (`client/qa/visual/admin-products-320.png`). Các dữ liệu dài ở tài khoản/checkout được dựng riêng cho kiểm tra bố cục; các luồng API thật tiếp tục được kiểm tra trong bộ E2E ban đầu.
 
 ## Các lỗi đã sửa
 

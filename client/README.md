@@ -1,4 +1,4 @@
-# CommerceHub frontend
+# BerylCore frontend
 
 ## Khám phá danh mục và thương hiệu
 
@@ -10,11 +10,11 @@
 
 Quản lý dữ liệu qua **Quản trị → Danh mục / Thiết bị** như trước. Nhập tên và mô tả danh mục; backend tự sinh slug từ tên khi tạo mới, giữ nguyên đường dẫn khi đổi tên. Thương hiệu ở sản phẩm. Không cần thêm route thủ công cho từng nhóm hoặc hãng. Trang không còn tồn tại có liên kết quay lại danh sách.
 
-Các màn hình quản trị có **Xuất Excel** theo trang hoặc toàn bộ kết quả lọc. Sản phẩm, danh mục và nhân viên hỗ trợ **Nhập Excel**; Lịch sử kho hỗ trợ nhập tăng/giảm có lý do. Có file mẫu, xem trước, báo lỗi và xác nhận trước khi ghi. Xem [Hướng dẫn Excel](../EXCEL-GUIDE.md).
+Các màn hình quản trị có **Xuất Excel** theo trang hoặc toàn bộ kết quả lọc. Sản phẩm, danh mục và nhân viên hỗ trợ **Nhập Excel**; Lịch sử kho hỗ trợ nhập tăng/giảm có lý do. Có file mẫu, xem trước, báo lỗi và xác nhận trước khi ghi. Xem [Hướng dẫn Excel](../docs/guides/EXCEL-GUIDE.md).
 
 Mã nguồn: `src/Discovery.tsx`, `src/discovery.css`; bộ lọc dùng lại `Catalog` trong `src/Store.tsx`. Kiểm tra luồng mới bằng `npx playwright test e2e/discovery.spec.ts`. Dữ liệu thương hiệu có chữ “Demo” chỉ dùng trong database demo tạm, không ghi vào database cửa hàng.
 
-React + TypeScript + Vite, React Router, TanStack Query. Triển khai trên nhánh `frontend/full-implementation`; nhánh `frontend/custom-design` giữ bản backend nền để tự thiết kế độc lập.
+Giao diện dùng React, TypeScript, Vite, React Router và TanStack Query. Xem [hướng dẫn chạy và kiến trúc](../README.md).
 
 ## Chạy với backend của bạn
 
@@ -62,7 +62,7 @@ Tài khoản mẫu: `customer@demo.local`, `staff@demo.local`, `admin@demo.local
 - ADMIN: dashboard doanh thu, lọc khoảng ngày, bảng dữ liệu biểu đồ, tồn thấp và sản phẩm bán chạy. STAFF không được truy cập dashboard.
 - Loading, empty, error/retry, thông báo thao tác, keyboard focus, dialog có nhãn và khóa cuộn nền; responsive được kiểm tra ở 320, 390, 768 và 1280px.
 
-Chi tiết sản phẩm có thông số, bộ ảnh, ảnh phóng to và phiên bản SKU. Quản trị nhập dữ liệu thật hoặc tải ảnh PNG/JPEG/WebP tối đa 5 MB; đường dẫn HTTPS, `/images/*` và `/api/media/*` hợp lệ được hỗ trợ. Thiếu dữ liệu sẽ hiển thị chưa cập nhật. Xem [chức năng bổ sung và cấu hình](../COMPLETENESS.md).
+Chi tiết sản phẩm có thông số, bộ ảnh, ảnh phóng to và phiên bản SKU. Quản trị nhập dữ liệu thật hoặc tải ảnh PNG/JPEG/WebP tối đa 5 MB; đường dẫn HTTPS, `/images/*` và `/api/media/*` hợp lệ được hỗ trợ. Thiếu dữ liệu sẽ hiển thị chưa cập nhật. Xem [chức năng bổ sung và cấu hình](../docs/archive/COMPLETENESS.md).
 
 ## Thiết kế và tùy chỉnh
 
@@ -85,7 +85,8 @@ Nếu chữ vẫn răng cưa trên Windows, kiểm tra **Adjust ClearType text**
 - `src/styles.css`: bố cục, breakpoint, typography.
 - `src/ui.css`: bảng màu và kiểu thành phần dùng chung, tải sau `styles.css`.
 - `src/Home.tsx`, `src/storefront.css`: bố cục trang chủ, ảnh tiêu điểm, thẻ sản phẩm, catalogue và giao diện cửa hàng; `completeness.css` bổ sung kiểu cho các màn hình nghiệp vụ mới sau `storefront.css`.
-- `src/Store.tsx`: catalogue và chi tiết sản phẩm.
+- [Store.tsx](src/Store.tsx) quản lý bộ lọc. [ProductDetail.tsx](src/pages/ProductDetail.tsx) hiển thị chi tiết sản phẩm.
+- [layout](src/layout) chứa thanh điều hướng và tìm kiếm. [pages](src/pages) chứa các trang khách hàng. [admin](src/admin) quản lý các bảng và biểu mẫu vận hành.
 - `src/product-media.ts`: chọn ảnh minh họa có ghi nhãn khi thiếu ảnh thật; không cập nhật database.
 - `src/Account.tsx`, `src/ReviewEditor.tsx`: mua hàng và tài khoản.
 - `src/Admin.tsx`: công cụ vận hành.
@@ -106,12 +107,12 @@ npm test
 npm run test:e2e
 ```
 
-E2E tự chạy API demo + MongoDB tạm + Vite preview cổng 4173, thực hiện các thao tác qua trình duyệt với API thật và dừng các server sau kiểm tra. Chạy `npm run build` trước E2E. Cấu hình mặc định Edge trên Windows; có thể đặt `BROWSER_EXECUTABLE` theo đường dẫn Chrome/Chromium trên máy khác. Screenshot ở `qa/`; trace và failure screenshot ở `test-results/` (gitignore).
+Chạy bản build mặc định trước khi kiểm thử. Playwright tự mở API demo trên cổng 5001 và Vite preview trên cổng 4173. Trên Windows, cấu hình dùng Edge nếu đã cài. Máy khác có thể chạy `npx playwright install chromium` trong thư mục `client`. Xem [các bộ kiểm thử](../docs/testing.md).
 
 Để chụp storefront đang chạy cổng 5173 với dữ liệu hiện tại, chạy `npx playwright test --config playwright.live.config.ts`. Kiểm tra này chỉ đọc, không đăng nhập hay ghi database; ảnh lưu tại `qa/redesign/`.
 
 ## Giới hạn triển khai
 
-Access token chỉ giữ trong bộ nhớ, không lưu localStorage/sessionStorage. Refresh cookie HttpOnly có xoay vòng giúp khôi phục đăng nhập khi tải lại trang. Đổi/reset mật khẩu thu hồi phiên cũ. Checkout lấy báo giá gồm coupon/phí giao hàng trước khi đặt và kiểm tra tổng khách đã xác nhận. API quyết định phân quyền, giá, giảm giá và tồn kho. Idempotency key giữ nguyên cho retry cùng payload. Email hiện tắt theo lựa chọn người dùng; hướng dẫn kết nối và giới hạn tích hợp tại [COMPLETENESS.md](../COMPLETENESS.md).
+Access token chỉ giữ trong bộ nhớ, không lưu localStorage/sessionStorage. Refresh cookie HttpOnly có xoay vòng giúp khôi phục đăng nhập khi tải lại trang. Đổi/reset mật khẩu thu hồi phiên cũ. Checkout lấy báo giá gồm coupon/phí giao hàng trước khi đặt và kiểm tra tổng khách đã xác nhận. API quyết định phân quyền, giá, giảm giá và tồn kho. Idempotency key giữ nguyên cho retry cùng payload. Bản demo cục bộ không yêu cầu cấu hình email. Xem [hướng dẫn Gmail API](../docs/integrations/GMAIL-API-SETUP.md).
 
-Phông có font hệ thống dự phòng khi asset chưa tải. HTTPS, SPA fallback về index.html và proxy `/api` cần cấu hình trên hosting thực tế; Vite proxy chỉ dành cho dev/preview. Chưa triển khai hosting trong đợt này. Chưa kiểm tra screen reader chuyên dụng, load test hay mọi tổ hợp browser/thiết bị. Các thông báo lỗi nghiệp vụ của API có thể còn tiếng Anh.
+Vercel phục vụ giao diện và chuyển các yêu cầu API đến Render qua [vercel.json](vercel.json). Vite chỉ cấu hình proxy khi chạy cục bộ. Các bài kiểm thử tự động chưa bao gồm trình đọc màn hình hoặc kiểm thử tải.

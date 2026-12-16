@@ -2,7 +2,7 @@
 
 Trạng thái mới nhất: [tổng kiểm tra và hoàn thiện ngày 24/11/2026](QA-REPORT-2026-11-24.md). Những giới hạn email, thanh toán và vận chuyển bên dưới phản ánh đợt triển khai cũ.
 
-Cập nhật 06/11/2026: đã bổ sung tạo nhân viên trực tiếp, cấp lại mật khẩu tạm, bắt buộc đổi mật khẩu và nhật ký quản trị. Quy trình và giới hạn tại [STAFF-MANAGEMENT.md](STAFF-MANAGEMENT.md).
+Cập nhật 06/11/2026: đã bổ sung tạo nhân viên trực tiếp, cấp lại mật khẩu tạm, bắt buộc đổi mật khẩu và nhật ký quản trị. Quy trình và giới hạn tại [STAFF-MANAGEMENT.md](../guides/STAFF-MANAGEMENT.md).
 
 Giữ bảng màu xanh dương và cam ấm đã được người dùng chọn. Không tự điền thông số SKU, địa chỉ, liên hệ hay chính sách chưa được cửa hàng xác nhận. Các kiểm thử ghi dữ liệu dùng MongoDB replica set tạm, không dùng database cửa hàng.
 

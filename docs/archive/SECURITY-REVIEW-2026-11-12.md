@@ -20,10 +20,10 @@ Trước sửa, `loginUser` trả ID rồi `startLoginSession` đọc lại tài
 
 File liên quan:
 
-- [auth.service.ts](server/src/modules/auth/auth.service.ts): trả version nội bộ của bằng chứng đăng nhập.
-- [auth.controller.ts](server/src/modules/auth/auth.controller.ts): chuyển version sang bước tạo phiên.
-- [account.service.ts](server/src/modules/auth/account.service.ts): kiểm tra version trước cấp session.
-- [security-auth-race.test.ts](server/tests/security-auth-race.test.ts): tái hiện xác định, kiểm tra phiên bị từ chối và mật khẩu mới còn dùng được.
+- [auth.service.ts](../../server/src/modules/auth/auth.service.ts): trả version nội bộ của bằng chứng đăng nhập.
+- [auth.controller.ts](../../server/src/modules/auth/auth.controller.ts): chuyển version sang bước tạo phiên.
+- [account.service.ts](../../server/src/modules/auth/account.service.ts): kiểm tra version trước cấp session.
+- [security-auth-race.test.ts](../../server/tests/security-auth-race.test.ts): tái hiện xác định, kiểm tra phiên bị từ chối và mật khẩu mới còn dùng được.
 
 ### SEC-02 — Kiểm tra ZIP Excel chỉ tin kích thước do file khai báo
 
@@ -37,9 +37,9 @@ Lớp guard cũ cộng kích thước giải nén từ ZIP central directory tr�
 
 File liên quan:
 
-- [zip-guard.ts](server/src/modules/excel/zip-guard.ts): bộ kiểm tra cấu trúc và giải nén giới hạn.
-- [workbook.ts](server/src/modules/excel/workbook.ts): gọi guard trước `book.xlsx.load`.
-- [security-xlsx.test.ts](server/tests/security-xlsx.test.ts): kiểm tra file khai sai kích thước bị chặn trước parser.
+- [zip-guard.ts](../../server/src/modules/excel/zip-guard.ts): bộ kiểm tra cấu trúc và giải nén giới hạn.
+- [workbook.ts](../../server/src/modules/excel/workbook.ts): gọi guard trước `book.xlsx.load`.
+- [security-xlsx.test.ts](../../server/tests/security-xlsx.test.ts): kiểm tra file khai sai kích thước bị chặn trước parser.
 
 Các mức ảnh hưởng nêu trên là phân tích của đợt rà soát, không phải CVE/CVSS được công bố cho dự án.
 
@@ -75,7 +75,7 @@ Các mức ảnh hưởng nêu trên là phân tích của đợt rà soát, kh�
 
 Quét mẫu khóa là heuristic, không chứng minh mọi bí mật đều được phát hiện. Không in giá trị `.env` hoặc khóa/mật khẩu vào báo cáo.
 
-Bằng chứng: [log backend](qa/security-review-2026-11-12/backend-tests.log), [kết quả trình duyệt](qa/security-review-2026-11-12/e2e-results.json), [audit backend](qa/security-review-2026-11-12/backend-audit.json), [audit frontend](qa/security-review-2026-11-12/frontend-audit.json), [quét nguồn](qa/security-review-2026-11-12/source-scan.json).
+Bằng chứng: log backend (`qa/security-review-2026-11-12/backend-tests.log`), kết quả trình duyệt (`qa/security-review-2026-11-12/e2e-results.json`), audit backend (`qa/security-review-2026-11-12/backend-audit.json`), audit frontend (`qa/security-review-2026-11-12/frontend-audit.json`), quét nguồn (`qa/security-review-2026-11-12/source-scan.json`).
 
 ## Phạm vi chưa xác minh và vận hành
 
