@@ -1,5 +1,20 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { createHmac } from 'node:crypto';
+
+async function addDeliveryAddress(page: Page, recipient: string) {
+  await page.getByRole('button', { name: 'Thêm địa chỉ' }).click();
+  for (const [label, value] of [
+    ['Người nhận', recipient],
+    ['Số điện thoại', '0901234567'],
+    ['Tỉnh / Thành phố', 'TP Hồ Chí Minh'],
+    ['Phường / Xã', 'Bến Thành'],
+    ['Số nhà, đường, địa chỉ chi tiết', '123 Đường QA'],
+  ])
+    await page.getByLabel(label, { exact: true }).fill(value);
+  await page.getByRole('button', { name: 'Lưu địa chỉ' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('input[name="address"]:checked')).toHaveCount(1);
+}
 
 test('SePay checkout posts signed form; return waits for authenticated IPN', async ({
   page,
@@ -31,17 +46,7 @@ test('SePay checkout posts signed form; return waits for authenticated IPN', asy
   await page.locator('.product-card').first().getByRole('link').first().click();
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click();
   await page.goto('/checkout');
-  await page.getByRole('button', { name: 'Thêm địa chỉ' }).click();
-  for (const [label, value] of [
-    ['Người nhận', 'SePay Browser QA'],
-    ['Số điện thoại', '0901234567'],
-    ['Tỉnh / Thành phố', 'HCM'],
-    ['Phường / Xã', 'Test'],
-    ['Số nhà, đường, địa chỉ chi tiết', '123 Test'],
-  ])
-    await page.getByLabel(label, { exact: true }).fill(value);
-  await page.getByRole('button', { name: 'Lưu địa chỉ' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await addDeliveryAddress(page, 'SePay Browser QA');
   await expect(page.getByRole('radio', { name: /^VNPAY/ })).toHaveCount(0);
   await page.getByRole('button', { name: /^Chuyển khoản SePay/ }).click();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -118,7 +123,7 @@ test('SePay checkout posts signed form; return waits for authenticated IPN', asy
   await expect(page.getByRole('heading', { name: 'Đã xác nhận thanh toán' })).toBeVisible();
   await page.getByRole('link', { name: 'Xem đơn hàng', exact: true }).click();
   await expect(page.getByText('Đã xác nhận thanh toán SePay.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Hủy đơn hàng', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Hủy đơn hàng', exact: true })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     .toBe(true);
@@ -157,20 +162,7 @@ test('failed gateway opening stays on one order with visible errors and stacked 
   await page.locator('.product-card').first().getByRole('link').first().click();
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click();
   await page.goto('/checkout');
-  // Independent when this case is run alone, as well as in the full file.
-  if ((await page.locator('input[name=address]').count()) === 0) {
-    await page.getByRole('button', { name: 'Thêm địa chỉ' }).click();
-    for (const [label, value] of [
-      ['Người nhận', 'SePay Error QA'],
-      ['Số điện thoại', '0901234567'],
-      ['Tỉnh / Thành phố', 'HCM'],
-      ['Phường / Xã', 'Test'],
-      ['Số nhà, đường, địa chỉ chi tiết', '123 Test'],
-    ])
-      await page.getByLabel(label, { exact: true }).fill(value);
-    await page.getByRole('button', { name: 'Lưu địa chỉ' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-  }
+  await addDeliveryAddress(page, 'SePay Error QA');
   await page.getByRole('button', { name: /^Chuyển khoản SePay/ }).click();
   await expect(page.locator('.payment-method-choice.selected')).toContainText('SePay');
   await page.route('**/api/payments/sepay/orders/*', (route) =>

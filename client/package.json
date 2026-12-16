@@ -8,7 +8,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run src",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:deploy": "playwright test -c playwright.deploy.config.ts",
+    "test:sepay": "playwright test -c playwright.sepay.config.ts",
+    "test:vercel": "npm run build -- --mode vercel && playwright test -c playwright.vercel.config.ts"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",

@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test';
 test('the storefront opens while Render wakes and replaces previews with live products', async ({
   page,
 }) => {
-  test.skip(process.env.TEST_VERCEL !== '1', 'Build with --mode vercel first');
   let release!: () => void;
   const ready = new Promise<void>((resolve) => {
     release = resolve;

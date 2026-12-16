@@ -1,4 +1,6 @@
 import { defineConfig } from '@playwright/test';
+import { launchOptions } from './browser-options';
+
 export default defineConfig({
   testDir: './e2e-deploy',
   workers: 1,
@@ -6,11 +8,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:5002',
     headless: true,
-    launchOptions: {
-      executablePath:
-        process.env.BROWSER_EXECUTABLE ||
-        'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-    },
+    launchOptions,
     screenshot: 'only-on-failure',
   },
   webServer: {
