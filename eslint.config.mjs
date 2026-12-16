@@ -14,6 +14,11 @@ export default defineConfig(
     ],
   },
   {
+    files: ['scripts/*.mjs'],
+    ...js.configs.recommended,
+    languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     rules: {
