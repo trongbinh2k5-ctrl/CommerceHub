@@ -46,7 +46,7 @@ async function lockUser(userId: string, session: ClientSession) {
   const user = await User.findOneAndUpdate(
     { _id: userId, isActive: true },
     { $inc: { __v: 1 } },
-    { session, new: true },
+    { session, returnDocument: 'after' },
   );
 
   if (!user) {
@@ -131,7 +131,7 @@ export async function updateAddress(userId: string, addressId: string, input: Ad
       { _id: addressId, userId },
       { $set: input },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
         session,
       },

@@ -244,7 +244,7 @@ export const updateMyReview = async (userId: string, reviewId: string, input: Re
       },
     },
     {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     },
   );
@@ -299,7 +299,7 @@ export const deleteMyReview = async (userId: string, reviewId: string) => {
       },
     },
     {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     },
   );
@@ -377,7 +377,7 @@ export const moderateReview = async (
       },
     },
     {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     },
   );

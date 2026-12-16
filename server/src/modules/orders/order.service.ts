@@ -226,7 +226,7 @@ export const createOrder = async (
             },
           },
           {
-            new: true,
+            returnDocument: 'after',
             session,
             runValidators: true,
           },
@@ -514,7 +514,7 @@ const cancelOrderByFilter = async (
           },
         },
         {
-          new: true,
+          returnDocument: 'after',
           session,
           runValidators: true,
         },
@@ -540,7 +540,7 @@ const cancelOrderByFilter = async (
                 },
         },
         {
-          new: true,
+          returnDocument: 'after',
           session,
           runValidators: true,
         },
@@ -567,7 +567,7 @@ const cancelOrderByFilter = async (
             },
           },
           {
-            new: true,
+            returnDocument: 'after',
             session,
             runValidators: true,
           },
@@ -743,7 +743,7 @@ export const updateOrderStatus = async (
           },
         },
         {
-          new: true,
+          returnDocument: 'after',
           runValidators: true,
           session,
         },

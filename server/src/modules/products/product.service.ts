@@ -218,7 +218,7 @@ export const updateProduct = async (
         id,
         { $set: data },
         {
-          new: true,
+          returnDocument: 'after',
           runValidators: true,
           session,
         },
@@ -257,7 +257,7 @@ export const softDeleteProduct = async (id: string, actorId?: string) => {
           $set: { isActive: false },
         },
         {
-          new: true,
+          returnDocument: 'after',
           session,
         },
       );
@@ -292,7 +292,7 @@ export const restoreProduct = async (id: string, actorId?: string) => {
           $set: { isActive: true },
         },
         {
-          new: true,
+          returnDocument: 'after',
           runValidators: true,
           session,
         },

@@ -137,7 +137,7 @@ export const confirmCodPayment = async (orderId: string, confirmedBy: string) =>
           },
         },
         {
-          new: true,
+          returnDocument: 'after',
           session,
           runValidators: true,
         },

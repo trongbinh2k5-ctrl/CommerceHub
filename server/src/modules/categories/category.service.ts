@@ -43,7 +43,7 @@ export const updateCategory = async (id: string, data: UpdateCategoryInput) => {
     id,
     { $set: data },
     {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     },
   );
@@ -57,7 +57,7 @@ export const deactivateCategory = async (id: string) => {
   return Category.findByIdAndUpdate(
     id,
     { $set: { isActive: false } },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
 };
 
@@ -69,6 +69,6 @@ export const restoreCategory = async (id: string) => {
   return Category.findByIdAndUpdate(
     id,
     { $set: { isActive: true } },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
 };

@@ -379,7 +379,7 @@ export async function updateShipmentStatus(
         },
       },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
         session,
       },
