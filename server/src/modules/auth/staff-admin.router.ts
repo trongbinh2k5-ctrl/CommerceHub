@@ -124,22 +124,20 @@ adminUserRouter.post('/', createRequestLimiter(10, 15 * 60000), async (req, res)
       );
       return u!;
     });
-    res
-      .status(201)
-      .json({
-        success: true,
-        data: {
-          user: {
-            id: user!.id,
-            fullName: user!.fullName,
-            email: user!.email,
-            role: user!.role,
-            mustChangePassword: true,
-          },
-          temporaryPassword: credential.password,
-          expiresAt: credential.expiresAt,
+    res.status(201).json({
+      success: true,
+      data: {
+        user: {
+          id: user!.id,
+          fullName: user!.fullName,
+          email: user!.email,
+          role: user!.role,
+          mustChangePassword: true,
         },
-      });
+        temporaryPassword: credential.password,
+        expiresAt: credential.expiresAt,
+      },
+    });
   } catch (e: any) {
     if (e?.code === 11000)
       return fail(409, 'Email đã có tài khoản. Không tạo mới hoặc tự nâng quyền tài khoản này.');

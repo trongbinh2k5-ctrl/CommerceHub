@@ -58,16 +58,14 @@ test('admin uploads a photo and exact specifications; customers can zoom and fil
   await page.getByLabel('Thương hiệu', { exact: false }).fill('QA Brand');
   await page.getByLabel('Mã model đầy đủ', { exact: false }).fill('Complete 16');
   await page.getByLabel('Thông số kỹ thuật', { exact: false }).fill('RAM: 16 GB\nSSD: 512 GB');
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'product.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1UAAAAASUVORK5CYII=',
-        'base64',
-      ),
-    });
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'product.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1UAAAAASUVORK5CYII=',
+      'base64',
+    ),
+  });
   await expect(page.getByLabel('URL ảnh', { exact: false })).toHaveValue(/^\/api\/media\//);
   await expect
     .poll(() =>

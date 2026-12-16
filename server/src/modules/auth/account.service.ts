@@ -200,14 +200,12 @@ export async function requestEmail(
     return fail(503, 'Dịch vụ email chưa được cấu hình. Vui lòng liên hệ cửa hàng.');
   const u = await User.findOne({ email: req.body.email.trim().toLowerCase(), isActive: true });
   if (u && (purpose === 'RESET_PASSWORD' || !u.emailVerifiedAt)) await issueChallenge(u, purpose);
-  res
-    .status(202)
-    .json({
-      success: true,
-      message:
-        'Nếu email phù hợp với tài khoản, liên kết hướng dẫn sẽ được gửi. Kiểm tra cả thư rác.',
-      data: null,
-    });
+  res.status(202).json({
+    success: true,
+    message:
+      'Nếu email phù hợp với tài khoản, liên kết hướng dẫn sẽ được gửi. Kiểm tra cả thư rác.',
+    data: null,
+  });
 }
 export async function registrationVerification(userId: string) {
   const u = await User.findById(userId);
@@ -386,13 +384,11 @@ export async function requestEmailChange(req: Request, res: Response) {
   if (email === u.email || (await User.exists({ email })))
     return fail(409, 'Không thể sử dụng email này.');
   await issueChallenge(u, 'CHANGE_EMAIL', email);
-  res
-    .status(202)
-    .json({
-      success: true,
-      message: 'Đã gửi liên kết xác nhận tới email mới. Email hiện tại chưa thay đổi.',
-      data: null,
-    });
+  res.status(202).json({
+    success: true,
+    message: 'Đã gửi liên kết xác nhận tới email mới. Email hiện tại chưa thay đổi.',
+    data: null,
+  });
 }
 export async function listSessions(req: Request, res: Response) {
   const sessions = await LoginSession.find({

@@ -69,13 +69,11 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
       return;
     }
     if (temporaryPasswordExpired(user)) {
-      res
-        .status(403)
-        .json({
-          success: false,
-          code: 'TEMP_PASSWORD_EXPIRED',
-          message: 'Mật khẩu tạm đã hết hạn. Liên hệ admin để cấp lại.',
-        });
+      res.status(403).json({
+        success: false,
+        code: 'TEMP_PASSWORD_EXPIRED',
+        message: 'Mật khẩu tạm đã hết hạn. Liên hệ admin để cấp lại.',
+      });
       return;
     }
     const path = req.originalUrl.split('?')[0];
@@ -83,13 +81,11 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
       (req.method === 'GET' && path === '/api/auth/me') ||
       (req.method === 'POST' && path === '/api/auth/change-password');
     if (user.mustChangePassword && !setupAllowed) {
-      res
-        .status(403)
-        .json({
-          success: false,
-          code: 'PASSWORD_CHANGE_REQUIRED',
-          message: 'Bạn cần đổi mật khẩu trước khi sử dụng chức năng này.',
-        });
+      res.status(403).json({
+        success: false,
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Bạn cần đổi mật khẩu trước khi sử dụng chức năng này.',
+      });
       return;
     }
     if (verificationRequired() && !user.emailVerifiedAt && !user.mustChangePassword) {

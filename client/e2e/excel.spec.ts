@@ -64,26 +64,22 @@ test('Excel products validate before writing, export and update round-trip; cate
     categorySlug: category.slug,
     brand: 'Example',
   };
-  await page
-    .getByLabel('File Excel .xlsx', { exact: true })
-    .setInputFiles({
-      name: 'invalid.xlsx',
-      mimeType: XLSX_MIME,
-      buffer: await bytes('products', data),
-    });
+  await page.getByLabel('File Excel .xlsx', { exact: true }).setInputFiles({
+    name: 'invalid.xlsx',
+    mimeType: XLSX_MIME,
+    buffer: await bytes('products', data),
+  });
   await page.getByRole('button', { name: 'Kiểm tra file', exact: true }).click();
   await expect(page.getByText('1 dòng · 0 hợp lệ · 1 có lỗi', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Xác nhận nhập/ })).toHaveCount(0);
   const errorFile = await downloaded(page, 'Tải danh sách lỗi');
   expect((await readBook(errorFile.bytes)).worksheets[0].getRow(2).values).toContain(2);
   data.price = 250000;
-  await page
-    .getByLabel('File Excel .xlsx', { exact: true })
-    .setInputFiles({
-      name: 'products.xlsx',
-      mimeType: XLSX_MIME,
-      buffer: await bytes('products', data),
-    });
+  await page.getByLabel('File Excel .xlsx', { exact: true }).setInputFiles({
+    name: 'products.xlsx',
+    mimeType: XLSX_MIME,
+    buffer: await bytes('products', data),
+  });
   await page.getByRole('button', { name: 'Kiểm tra file', exact: true }).click();
   await expect(page.getByText('1 dòng · 1 hợp lệ · 0 có lỗi', { exact: true })).toBeVisible();
   await fits(page);
@@ -116,13 +112,11 @@ test('Excel products validate before writing, export and update round-trip; cate
   sheet.getRow(target).getCell(stockColumn).value = 999;
   await page.getByRole('button', { name: 'Nhập Excel', exact: true }).click();
   await page.getByLabel('Chế độ nhập', { exact: true }).selectOption('update');
-  await page
-    .getByLabel('File Excel .xlsx', { exact: true })
-    .setInputFiles({
-      name: 'updated-products.xlsx',
-      mimeType: XLSX_MIME,
-      buffer: Buffer.from(await book.xlsx.writeBuffer()),
-    });
+  await page.getByLabel('File Excel .xlsx', { exact: true }).setInputFiles({
+    name: 'updated-products.xlsx',
+    mimeType: XLSX_MIME,
+    buffer: Buffer.from(await book.xlsx.writeBuffer()),
+  });
   await page.getByRole('button', { name: 'Kiểm tra file', exact: true }).click();
   await expect(page.getByText('1 dòng · 1 hợp lệ · 0 có lỗi', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Xác nhận nhập 1 dòng', exact: true }).click();
@@ -148,17 +142,15 @@ test('Excel inventory imports and staff credentials are separate from normal sta
     (product: { sku: string }) => product.sku === 'CH-AUD-01',
   ).stock as number;
   await page.getByRole('button', { name: 'Nhập Excel điều chỉnh kho', exact: true }).click();
-  await page
-    .getByLabel('File Excel .xlsx', { exact: true })
-    .setInputFiles({
-      name: 'inventory.xlsx',
-      mimeType: XLSX_MIME,
-      buffer: await bytes('inventory', {
-        sku: 'CH-AUD-01',
-        delta: 2,
-        reason: 'Nhập kiểm kê QA Excel',
-      }),
-    });
+  await page.getByLabel('File Excel .xlsx', { exact: true }).setInputFiles({
+    name: 'inventory.xlsx',
+    mimeType: XLSX_MIME,
+    buffer: await bytes('inventory', {
+      sku: 'CH-AUD-01',
+      delta: 2,
+      reason: 'Nhập kiểm kê QA Excel',
+    }),
+  });
   await page.getByRole('button', { name: 'Kiểm tra file', exact: true }).click();
   await expect(
     page.getByText(`${startingStock} → ${startingStock + 2}`, { exact: true }),
@@ -169,13 +161,11 @@ test('Excel inventory imports and staff credentials are separate from normal sta
   await page.goto('/admin/users');
   await page.getByRole('button', { name: 'Nhập Excel', exact: true }).click();
   const email = `excel-staff-${Date.now()}@test.local`;
-  await page
-    .getByLabel('File Excel .xlsx', { exact: true })
-    .setInputFiles({
-      name: 'staff.xlsx',
-      mimeType: XLSX_MIME,
-      buffer: await bytes('staff', { fullName: 'Nhân viên Excel QA', email, phone: '0901234567' }),
-    });
+  await page.getByLabel('File Excel .xlsx', { exact: true }).setInputFiles({
+    name: 'staff.xlsx',
+    mimeType: XLSX_MIME,
+    buffer: await bytes('staff', { fullName: 'Nhân viên Excel QA', email, phone: '0901234567' }),
+  });
   await page.getByRole('button', { name: 'Kiểm tra file', exact: true }).click();
   await expect(page.getByText('1 dòng · 1 hợp lệ · 0 có lỗi', { exact: true })).toBeVisible();
   await page.getByLabel('Mật khẩu hiện tại của admin', { exact: true }).fill('DemoCommerce!2026');
@@ -293,22 +283,18 @@ test('online product sheets upload local main and gallery images before normal f
   const mainUrl = await main.inputValue();
   await expect(page.getByRole('img', { name: 'Ảnh chính 1, dòng 2', exact: true })).toBeVisible();
   // A rejected replacement must preserve the already-uploaded image.
-  await page
-    .getByLabel('File ảnh chính, dòng 2', { exact: true })
-    .setInputFiles({
-      name: 'invalid.txt',
-      mimeType: 'text/plain',
-      buffer: Buffer.from('not an image'),
-    });
+  await page.getByLabel('File ảnh chính, dòng 2', { exact: true }).setInputFiles({
+    name: 'invalid.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('not an image'),
+  });
   await expect(page.getByRole('alert')).toContainText('Chỉ nhận PNG');
   await expect(main).toHaveValue(mainUrl);
-  await page
-    .getByLabel('File ảnh chính, dòng 2', { exact: true })
-    .setInputFiles({
-      name: 'oversized.jpg',
-      mimeType: 'image/jpeg',
-      buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
-    });
+  await page.getByLabel('File ảnh chính, dòng 2', { exact: true }).setInputFiles({
+    name: 'oversized.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
+  });
   await expect(page.getByRole('alert')).toContainText('5 MB');
   await expect(main).toHaveValue(mainUrl);
   const gallery = page.getByLabel('Bộ ảnh, dòng 2', { exact: true });

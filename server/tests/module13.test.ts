@@ -37,16 +37,14 @@ test(
       jwt.sign({ role: u.role }, process.env.JWT_ACCESS_SECRET!, { subject: u.id }),
     );
     const addresses = await Address.create(
-      users
-        .slice(0, 2)
-        .map((u) => ({
-          userId: u._id,
-          fullName: 'Test',
-          phone: '0901234567',
-          province: 'Hồ Chí Minh',
-          ward: 'Phường Sài Gòn',
-          detail: 'Test address',
-        })),
+      users.slice(0, 2).map((u) => ({
+        userId: u._id,
+        fullName: 'Test',
+        phone: '0901234567',
+        province: 'Hồ Chí Minh',
+        ward: 'Phường Sài Gòn',
+        detail: 'Test address',
+      })),
     );
     const api = async (path: string, user = 0, method = 'GET', body?: unknown, key?: string) => {
       const res = await fetch(`http://127.0.0.1:${port}/api${path}`, {
