@@ -15,6 +15,8 @@ The following checks ran on Windows with Node.js 24.18.1, npm 11.16.0 and headle
 
 The 58 browser checks use temporary data. The SePay tests intercept the gateway form and simulate notifications. The Vercel test holds the product response, checks for four previews without purchase controls, then releases the response and waits for purchasable products. This verifies behavior during a delay. It does not measure Render startup time.
 
+To repeat the preview measurement, run `npm run test:vercel --prefix client` after installing the dependencies and browser below. Its output records elapsed time from local navigation until the test observes four placeholders. The test also checks that all four images load. The timing varies with the machine and browser, so it has no performance threshold.
+
 ## Reproduce the checks
 
 Start in the repository root with Node.js 24. Use a clean environment with the three committed lockfiles. MongoDB Memory Server downloads a binary on first use and starts a local replica set for transaction tests.
